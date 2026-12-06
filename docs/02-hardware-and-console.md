@@ -24,6 +24,11 @@ There are two debug headers. Only one of them is useful:
 
 Settings: **115200 baud, 8N1**, 3.3 V logic.
 
+![J29 pinout](../photos/teardown/12-j29-uart-pinout-annotated.png)
+
+The annotation uses the board's silkscreen numbering: ▼ marks pin 1, odd pins run down the right-hand column and even
+pins down the left (top view). Check GND with a meter before connecting anything.
+
 The pinout took several attempts:
 - A first conclusion that "RX isn't broken out" was wrong; the RX pin was simply pin 1.
 - The definitive test is executing a command, not seeing an echo. Partial echoes through coupling misled earlier
@@ -62,6 +67,37 @@ Bank table (firmware `0x1F2410`): `2600 2700 2800 2900 2A00 5D00 2400 7F00 7D00 
 `0x7D00`, i.e. base `0xCF01F400`, so block 9 register `0x20` is at `0xCF01F480`.
 
 16-bit fields are split: the low byte is at register R and the high byte at R+1 (address +4).
+
+## Teardown photos
+
+Serial-number and barcode labels have been blurred, and all photo metadata stripped.
+
+**Inside the monitor, back cover removed.** The main board sits under the steel shield (top). The panel's timing
+controller board and its flat cables are at the bottom.
+
+![Assembled](../photos/teardown/01-assembled-internal-layout.jpg)
+
+**Main board `4H.6KF01.A00`, top side.**
+- The NT68575 scaler is under the large heatsink, with NANYA DRAM (`NT6AN128T32AV`) beside it.
+- The video inputs (DisplayPort + 2 × HDMI) and the USB/audio ports are on the right edge.
+- The panel cable connectors (`J6`, `J7`) are on the left edge.
+- The **J29** debug header is just left of the heatsink.
+
+![Top, full](../photos/teardown/02-mainboard-top-full.jpg)
+
+| | |
+|---|---|
+| ![J29 and heatsink](../photos/teardown/03-mainboard-top-j29-heatsink.jpg) J29 header, panel connectors, scaler heatsink, `JT1` (bottom) | ![Power](../photos/teardown/04-mainboard-top-power.jpg) Power section (top-left of the board) |
+| ![SoC, DDR, video I/O](../photos/teardown/05-mainboard-top-soc-ddr-video-io.jpg) Scaler, DRAM, DP/HDMI inputs | ![USB, audio](../photos/teardown/06-mainboard-top-usb-audio-io.jpg) USB ports, audio jack, ASUS Aura lighting controller (`U42`), internal connectors |
+
+**Bottom side.** The XMC SPI flash (`U8`, 16 MB) holding the firmware is on this side. J29's pads are labelled 1/2
+… 13/14 here too, with test points TP254–TP263 next to them.
+
+| | |
+|---|---|
+| ![Bottom, full](../photos/teardown/07-mainboard-bottom-full.jpg) Whole bottom side, in the chassis | ![J29 pads](../photos/teardown/08-mainboard-bottom-j29-pads.jpg) J29 pads from below |
+| ![SPI flash](../photos/teardown/09-mainboard-bottom-spi-flash.jpg) XMC SPI flash `U8` | ![J17 / J18](../photos/teardown/10-mainboard-bottom-j17-j18.jpg) Internal connectors J17/J18 |
+| ![Bottom left](../photos/teardown/11-mainboard-bottom-left.jpg) Bottom, left part | |
 
 ## Practical notes
 

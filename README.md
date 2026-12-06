@@ -62,6 +62,7 @@ data/register-dumps/  live register dumps (4K vs Boost, all scaler banks, OSD sh
 data/sweeps/          bit-sweep and value-search outputs
 data/logs/            raw experiment logs
 photos/               macro photos of the panel subpixels (4K reference vs Boost)
+photos/teardown/      main board and internals (labels blurred), annotated J29 UART pinout
 ```
 
 **Not included:** ASUS firmware images and update packages (download them from ASUS), datasheets, and third-party
