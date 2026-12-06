@@ -1,0 +1,87 @@
+
+===== soft sweep 2026-12-06 23:15:57 start=1 end=2000 reg20=0x82 baseline=184.5M (NN target 221.7M) =====
+block 0xCF01F400 regs 97..CF: 02 00 03 07 01 00 77 00 00 10 00 30 02 86 27 02 00 00 00 00 00 00 00 00 00 F0 00 38 04 00 20 03 60 22 00 00 00 00 00 01 00 C7 18 09 00 0E 00 00 00 00 00 00 00 10 20 10 04   live/unreadable (skipped): 0xC0
+T  1 reg 0x97 b0 02->03  not held
+T  2 reg 0x97 b1 02->00  not held
+T  3 reg 0x97 b2 02->06  not held
+T  4 reg 0x97 b3 02->0A  not held
+T  5 reg 0x97 b4 02->12  not held
+T  6 reg 0x97 b5 02->22  not held
+T  7 reg 0x97 b6 02->42  not held
+T  8 reg 0x97 b7 02->82  not held
+T  9 reg 0x98 b0 00->01  not held
+T 10 reg 0x98 b1 00->02  not held
+T 11 reg 0x98 b2 00->04  not held
+T 12 reg 0x98 b3 00->08  not held
+T 13 reg 0x98 b4 00->10  not held
+T 14 reg 0x98 b5 00->20  not held
+T 15 reg 0x98 b6 00->40  not held
+T 16 reg 0x98 b7 00->80  not held
+T 17 reg 0x99 b0 03->02  held  metric=  184.7M  ratio= 1.00  toNN=+0.00
+T 18 reg 0x99 b1 03->01  held  metric=  184.0M  ratio= 1.00  toNN=-0.01
+T 19 reg 0x99 b2 03->07  held  metric=  184.4M  ratio= 1.00  toNN=-0.00
+T 20 reg 0x99 b3 03->0B  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T 21 reg 0x99 b4 03->13  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T 22 reg 0x99 b5 03->23  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T 23 reg 0x99 b6 03->43  held  metric=  184.6M  ratio= 1.00  toNN=+0.00
+T 24 reg 0x99 b7 03->83  held  metric=    0.0M  ratio= 0.00  toNN=-4.97  <-- changed (verify; reading is not monotonic in sharpness)
+T 25 reg 0x9A b0 06->07  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T 26 reg 0x9A b1 07->05  not held
+T 27 reg 0x9A b2 07->03  not held
+T 28 reg 0x9A b3 07->0F  not held
+T 29 reg 0x9A b4 06->16  not held
+T 30 reg 0x9A b5 07->27  not held
+T 31 reg 0x9A b6 07->47  not held
+T 32 reg 0x9A b7 07->87  not held
+T 33 reg 0x9B b0 01->00  not held
+T 34 reg 0x9B b1 01->03  not held
+T 35 reg 0x9B b2 01->05  not held
+T 36 reg 0x9B b3 01->09  not held
+T 37 reg 0x9B b4 01->11  not held
+T 38 reg 0x9B b5 01->21  not held
+T 39 reg 0x9B b6 01->41  not held
+T 40 reg 0x9B b7 01->81  not held
+T 41 reg 0x9C b0 00->01  not held
+T 42 reg 0x9C b1 00->02  not held
+T 43 reg 0x9C b2 00->04  not held
+T 44 reg 0x9C b3 00->08  not held
+T 45 reg 0x9C b4 00->10  not held
+T 46 reg 0x9C b5 00->20  not held
+T 47 reg 0x9C b6 00->40  not held
+T 48 reg 0x9C b7 00->80  not held
+T 49 reg 0x9D b0 77->76  not held
+T 50 reg 0x9D b1 77->75  not held
+T 51 reg 0x9D b2 77->73  not held
+T 52 reg 0x9D b3 77->7F  not held
+T 53 reg 0x9D b4 77->67  not held
+T 54 reg 0x9D b5 77->57  not held
+T 55 reg 0x9D b6 77->37  not held
+T 56 reg 0x9D b7 77->F7  not held
+T 57 reg 0x9E b0 00->01  not held
+T 58 reg 0x9E b1 00->02  not held
+T 59 reg 0x9E b2 00->04  not held
+T 60 reg 0x9E b3 00->08  not held
+T 61 reg 0x9E b4 00->10  not held
+T 62 reg 0x9E b5 00->20  not held
+T 63 reg 0x9E b6 00->40  not held
+T 64 reg 0x9E b7 00->80  not held
+T 65 reg 0x9F b0 00->01  not held
+T 66 reg 0x9F b1 00->02  not held
+T 67 reg 0x9F b2 00->04  not held
+T 68 reg 0x9F b3 00->08  not held
+T 69 reg 0x9F b4 00->10  not held
+T 70 reg 0x9F b5 00->20  not held
+T 71 reg 0x9F b6 00->40  not held
+T 72 reg 0x9F b7 00->80  not held
+T 73 reg 0xA0 b0 10->11  not held
+T 74 reg 0xA0 b1 10->12  not held
+T 75 reg 0xA0 b2 10->14  not held
+T 76 reg 0xA0 b3 10->18  not held
+T 77 reg 0xA0 b4 10->00  not held
+T 78 reg 0xA0 b5 10->30  not held
+T 79 reg 0xA0 b6 10->50  not held
+T 80 reg 0xA0 b7 10->90  not held
+T 81 reg 0xA1 b0: baseline drifted 184.5->12.3M after restore (state no longer clean) -- stopping
+end-state check: DIFFERS 0x9A:07->40 0x9B:01->FB 0x9D:77->1A 0x9E:00->38 0xA0:10->90 0xA5:27->DD 0xA6:02->6B 0xA7:00->01 0xC0:C7->CB
+
+FLAGGED: T24(0x99 b7 ratio 0.00 toNN -4.97)

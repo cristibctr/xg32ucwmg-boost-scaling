@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>static line pattern</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Static fullscreen 1px line pattern. URL params: ?a=120&b=136&o=v   (o = v vertical | h horizontal)
+// Default: vertical 120/136 (faint detail) -- the hard case for the scaler-mode sweep.
+const q = new URLSearchParams(location.search);
+const A = +(q.get('a') ?? 120), B = +(q.get('b') ?? 136), VERT = (q.get('o') ?? 'v') !== 'h';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  const W = cv.width = Math.round(innerWidth * dpr), H = cv.height = Math.round(innerHeight * dpr);
+  const img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = ((VERT ? x : y) & 1) ? B : A, i = (y * W + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+addEventListener('resize', draw); draw();
+</script>
+</body>
+</html>

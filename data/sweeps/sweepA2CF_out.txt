@@ -1,0 +1,365 @@
+
+===== soft sweep 2026-12-06 23:18:36 start=1 end=2000 reg20=0x82 baseline=184.4M (NN target 221.7M) =====
+block 0xCF01F400 regs A2..CF: 30 02 86 26 02 00 00 00 00 00 00 00 00 00 F0 00 38 04 00 20 03 60 22 00 00 00 00 00 01 00 68 14 09 00 0E 00 00 00 00 00 00 00 10 20 10 04   live/unreadable (skipped): 0xC0
+T  1 reg 0xA2 b0 30->31  not held
+T  2 reg 0xA2 b1 30->32  not held
+T  3 reg 0xA2 b2 30->34  not held
+T  4 reg 0xA2 b3 30->38  not held
+T  5 reg 0xA2 b4 30->20  not held
+T  6 reg 0xA2 b5 30->10  not held
+T  7 reg 0xA2 b6 30->70  not held
+T  8 reg 0xA2 b7 30->B0  not held
+T  9 reg 0xA3 b0 02->03  not held
+T 10 reg 0xA3 b1 02->00  not held
+T 11 reg 0xA3 b2 02->06  not held
+T 12 reg 0xA3 b3 02->0A  not held
+T 13 reg 0xA3 b4 02->12  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T 14 reg 0xA3 b5 02->22  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T 15 reg 0xA3 b6 02->42  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T 16 reg 0xA3 b7 02->82  held  metric=  184.6M  ratio= 1.00  toNN=+0.00
+T 17 reg 0xA4 b0 86->87  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T 18 reg 0xA4 b1 86->84  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T 19 reg 0xA4 b2 86->82  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T 20 reg 0xA4 b3 86->8E  held  metric=  184.7M  ratio= 1.00  toNN=+0.00
+T 21 reg 0xA4 b4 86->96  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T 22 reg 0xA4 b5 86->A6  held  metric=  183.6M  ratio= 1.00  toNN=-0.02
+T 23 reg 0xA4 b6 86->C6  held  metric=  184.7M  ratio= 1.00  toNN=+0.01
+T 24 reg 0xA4 b7 86->06  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T 25 reg 0xA5 b0 26->27  not held
+T 26 reg 0xA5 b1 26->24  not held
+T 27 reg 0xA5 b2 26->22  not held
+T 28 reg 0xA5 b3 26->2E  not held
+T 29 reg 0xA5 b4 26->36  not held
+T 30 reg 0xA5 b5 26->06  not held
+T 31 reg 0xA5 b6 26->66  not held
+T 32 reg 0xA5 b7 26->A6  not held
+T 33 reg 0xA6 b0 02->03  not held
+T 34 reg 0xA6 b1 02->00  not held
+T 35 reg 0xA6 b2 02->06  not held
+T 36 reg 0xA6 b3 02->0A  not held
+T 37 reg 0xA6 b4 02->12  not held
+T 38 reg 0xA6 b5 02->22  not held
+T 39 reg 0xA6 b6 02->42  not held
+T 40 reg 0xA6 b7 02->82  not held
+T 41 reg 0xA7 b0 00->01  not held
+T 42 reg 0xA7 b1 00->02  not held
+T 43 reg 0xA7 b2 00->04  not held
+T 44 reg 0xA7 b3 00->08  not held
+T 45 reg 0xA7 b4 00->10  not held
+T 46 reg 0xA7 b5 00->20  not held
+T 47 reg 0xA7 b6 00->40  not held
+T 48 reg 0xA7 b7 00->80  not held
+T 49 reg 0xA8 b0 00->01  not held
+T 50 reg 0xA8 b1 00->02  not held
+T 51 reg 0xA8 b2 00->04  not held
+T 52 reg 0xA8 b3 00->08  not held
+T 53 reg 0xA8 b4 00->10  not held
+T 54 reg 0xA8 b5 00->20  not held
+T 55 reg 0xA8 b6 00->40  not held
+T 56 reg 0xA8 b7 00->80  not held
+T 57 reg 0xA9 b0 00->01  held  metric=  183.7M  ratio= 1.00  toNN=-0.02
+T 58 reg 0xA9 b1 00->02  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T 59 reg 0xA9 b2 00->04  held  metric=  184.5M  ratio= 1.00  toNN=+0.01
+T 60 reg 0xA9 b3 00->08  held  metric=  183.8M  ratio= 1.00  toNN=-0.01
+T 61 reg 0xA9 b4 00->10  held  metric=  185.0M  ratio= 1.00  toNN=+0.02
+T 62 reg 0xA9 b5 00->20  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T 63 reg 0xA9 b6 00->40  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T 64 reg 0xA9 b7 00->80  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T 65 reg 0xAA b0 00->01  not held
+T 66 reg 0xAA b1 00->02  not held
+T 67 reg 0xAA b2 00->04  not held
+T 68 reg 0xAA b3 00->08  not held
+T 69 reg 0xAA b4 00->10  not held
+T 70 reg 0xAA b5 00->20  not held
+T 71 reg 0xAA b6 00->40  not held
+T 72 reg 0xAA b7 00->80  not held
+T 73 reg 0xAB b0 00->01  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T 74 reg 0xAB b1 00->02  held  metric=  184.5M  ratio= 1.00  toNN=+0.01
+T 75 reg 0xAB b2 00->04  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T 76 reg 0xAB b3 00->08  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T 77 reg 0xAB b4 00->10  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T 78 reg 0xAB b5 00->20  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T 79 reg 0xAB b6 00->40  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T 80 reg 0xAB b7 00->80  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T 81 reg 0xAC b0 00->01  not held
+T 82 reg 0xAC b1 00->02  not held
+T 83 reg 0xAC b2 00->04  not held
+T 84 reg 0xAC b3 00->08  not held
+T 85 reg 0xAC b4 00->10  not held
+T 86 reg 0xAC b5 00->20  not held
+T 87 reg 0xAC b6 00->40  not held
+T 88 reg 0xAC b7 00->80  not held
+T 89 reg 0xAD b0 00->01  held  metric=  183.7M  ratio= 1.00  toNN=-0.01
+T 90 reg 0xAD b1 00->02  held  metric=  184.3M  ratio= 1.00  toNN=+0.00
+T 91 reg 0xAD b2 00->04  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T 92 reg 0xAD b3 00->08  held  metric=  183.8M  ratio= 1.00  toNN=-0.02
+T 93 reg 0xAD b4 00->10  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T 94 reg 0xAD b5 00->20  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T 95 reg 0xAD b6 00->40  held  metric=  184.0M  ratio= 1.00  toNN=-0.00
+T 96 reg 0xAD b7 00->80  held  metric=  184.8M  ratio= 1.00  toNN=+0.02
+T 97 reg 0xAE b0 00->01  not held
+T 98 reg 0xAE b1 00->02  not held
+T 99 reg 0xAE b2 00->04  not held
+T100 reg 0xAE b3 00->08  not held
+T101 reg 0xAE b4 00->10  not held
+T102 reg 0xAE b5 00->20  not held
+T103 reg 0xAE b6 00->40  not held
+T104 reg 0xAE b7 00->80  not held
+T105 reg 0xAF b0 00->01  not held
+T106 reg 0xAF b1 00->02  not held
+T107 reg 0xAF b2 00->04  not held
+T108 reg 0xAF b3 00->08  not held
+T109 reg 0xAF b4 00->10  not held
+T110 reg 0xAF b5 00->20  not held
+T111 reg 0xAF b6 00->40  not held
+T112 reg 0xAF b7 00->80  not held
+T113 reg 0xB0 b0 F0->F1  not held
+T114 reg 0xB0 b1 F0->F2  not held
+T115 reg 0xB0 b2 F0->F4  not held
+T116 reg 0xB0 b3 F0->F8  not held
+T117 reg 0xB0 b4 F0->E0  not held
+T118 reg 0xB0 b5 F0->D0  not held
+T119 reg 0xB0 b6 F0->B0  not held
+T120 reg 0xB0 b7 F0->70  not held
+T121 reg 0xB1 b0 00->01  not held
+T122 reg 0xB1 b1 00->02  not held
+T123 reg 0xB1 b2 00->04  not held
+T124 reg 0xB1 b3 00->08  not held
+T125 reg 0xB1 b4 00->10  not held
+T126 reg 0xB1 b5 00->20  not held
+T127 reg 0xB1 b6 00->40  not held
+T128 reg 0xB1 b7 00->80  not held
+T129 reg 0xB2 b0 38->39  not held
+T130 reg 0xB2 b1 38->3A  not held
+T131 reg 0xB2 b2 38->3C  not held
+T132 reg 0xB2 b3 38->30  not held
+T133 reg 0xB2 b4 38->28  not held
+T134 reg 0xB2 b5 38->18  not held
+T135 reg 0xB2 b6 38->78  not held
+T136 reg 0xB2 b7 38->B8  not held
+T137 reg 0xB3 b0 04->05  not held
+T138 reg 0xB3 b1 04->06  not held
+T139 reg 0xB3 b2 04->00  not held
+T140 reg 0xB3 b3 04->0C  not held
+T141 reg 0xB3 b4 04->14  not held
+T142 reg 0xB3 b5 04->24  not held
+T143 reg 0xB3 b6 04->44  not held
+T144 reg 0xB3 b7 04->84  not held
+T145 reg 0xB4 b0 00->01  not held
+T146 reg 0xB4 b1 00->02  not held
+T147 reg 0xB4 b2 00->04  not held
+T148 reg 0xB4 b3 00->08  not held
+T149 reg 0xB4 b4 00->10  not held
+T150 reg 0xB4 b5 00->20  not held
+T151 reg 0xB4 b6 00->40  not held
+T152 reg 0xB4 b7 00->80  not held
+T153 reg 0xB5 b0 20->21  not held
+T154 reg 0xB5 b1 20->22  not held
+T155 reg 0xB5 b2 20->24  not held
+T156 reg 0xB5 b3 20->28  not held
+T157 reg 0xB5 b4 20->30  not held
+T158 reg 0xB5 b5 20->00  not held
+T159 reg 0xB5 b6 20->60  not held
+T160 reg 0xB5 b7 20->A0  not held
+T161 reg 0xB6 b0 03->02  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T162 reg 0xB6 b1 03->01  held  metric=  184.9M  ratio= 1.00  toNN=+0.01
+T163 reg 0xB6 b2 03->07  held  metric=  185.0M  ratio= 1.00  toNN=+0.02
+T164 reg 0xB6 b3 03->0B  held  metric=  185.0M  ratio= 1.00  toNN=+0.02
+T165 reg 0xB6 b4 03->13  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T166 reg 0xB6 b5 03->23  held  metric=  184.6M  ratio= 1.00  toNN=+0.00
+T167 reg 0xB6 b6 03->43  held  metric=  184.5M  ratio= 1.00  toNN=+0.01
+T168 reg 0xB6 b7 03->83  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T169 reg 0xB7 b0 60->61  not held
+T170 reg 0xB7 b1 60->62  not held
+T171 reg 0xB7 b2 60->64  not held
+T172 reg 0xB7 b3 60->68  not held
+T173 reg 0xB7 b4 60->70  not held
+T174 reg 0xB7 b5 60->40  not held
+T175 reg 0xB7 b6 60->20  not held
+T176 reg 0xB7 b7 60->E0  not held
+T177 reg 0xB8 b0 22->23  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T178 reg 0xB8 b1 22->20  held  metric=  184.0M  ratio= 1.00  toNN=-0.01
+T179 reg 0xB8 b2 22->26  held  metric=  183.9M  ratio= 1.00  toNN=-0.02
+T180 reg 0xB8 b3 22->2A  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T181 reg 0xB8 b4 22->32  held  metric=  184.6M  ratio= 1.00  toNN=+0.00
+T182 reg 0xB8 b5 22->02  held  metric=  184.7M  ratio= 1.00  toNN=-0.00
+T183 reg 0xB8 b6 22->62  held  metric=  184.4M  ratio= 1.00  toNN=-0.01
+T184 reg 0xB8 b7 22->A2  held  metric=  184.1M  ratio= 1.00  toNN=-0.02
+T185 reg 0xB9 b0 00->01  not held
+T186 reg 0xB9 b1 00->02  not held
+T187 reg 0xB9 b2 00->04  not held
+T188 reg 0xB9 b3 00->08  not held
+T189 reg 0xB9 b4 00->10  not held
+T190 reg 0xB9 b5 00->20  not held
+T191 reg 0xB9 b6 00->40  not held
+T192 reg 0xB9 b7 00->80  not held
+T193 reg 0xBA b0 00->01  not held
+T194 reg 0xBA b1 00->02  not held
+T195 reg 0xBA b2 00->04  not held
+T196 reg 0xBA b3 00->08  not held
+T197 reg 0xBA b4 00->10  not held
+T198 reg 0xBA b5 00->20  not held
+T199 reg 0xBA b6 00->40  not held
+T200 reg 0xBA b7 00->80  not held
+T201 reg 0xBB b0 00->01  not held
+T202 reg 0xBB b1 00->02  not held
+T203 reg 0xBB b2 00->04  not held
+T204 reg 0xBB b3 00->08  not held
+T205 reg 0xBB b4 00->10  not held
+T206 reg 0xBB b5 00->20  not held
+T207 reg 0xBB b6 00->40  not held
+T208 reg 0xBB b7 00->80  not held
+T209 reg 0xBC b0 00->01  not held
+T210 reg 0xBC b1 00->02  not held
+T211 reg 0xBC b2 00->04  not held
+T212 reg 0xBC b3 00->08  not held
+T213 reg 0xBC b4 00->10  not held
+T214 reg 0xBC b5 00->20  not held
+T215 reg 0xBC b6 00->40  not held
+T216 reg 0xBC b7 00->80  not held
+T217 reg 0xBD b0 00->01  not held
+T218 reg 0xBD b1 00->02  not held
+T219 reg 0xBD b2 00->04  not held
+T220 reg 0xBD b3 00->08  not held
+T221 reg 0xBD b4 00->10  not held
+T222 reg 0xBD b5 00->20  not held
+T223 reg 0xBD b6 00->40  not held
+T224 reg 0xBD b7 00->80  not held
+T225 reg 0xBE b0 01->00  not held
+T226 reg 0xBE b1 01->03  not held
+T227 reg 0xBE b2 01->05  not held
+T228 reg 0xBE b3 01->09  not held
+T229 reg 0xBE b4 01->11  not held
+T230 reg 0xBE b5 01->21  not held
+T231 reg 0xBE b6 01->41  not held
+T232 reg 0xBE b7 01->81  not held
+T233 reg 0xBF b0 00->01  held  metric=  183.9M  ratio= 1.00  toNN=-0.02
+T234 reg 0xBF b1 00->02  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T235 reg 0xBF b2 00->04  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T236 reg 0xBF b3 00->08  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T237 reg 0xBF b4 00->10  held  metric=  183.8M  ratio= 1.00  toNN=-0.01
+T238 reg 0xBF b5 00->20  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T239 reg 0xBF b6 00->40  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T240 reg 0xBF b7 00->80  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T249 reg 0xC1 b0 14->15  not held
+T250 reg 0xC1 b1 14->16  not held
+T251 reg 0xC1 b2 14->10  not held
+T252 reg 0xC1 b3 14->1C  not held
+T253 reg 0xC1 b4 14->04  not held
+T254 reg 0xC1 b5 14->34  not held
+T255 reg 0xC1 b6 14->54  not held
+T256 reg 0xC1 b7 14->94  not held
+T257 reg 0xC2 b0 09->08  not held
+T258 reg 0xC2 b1 09->0B  not held
+T259 reg 0xC2 b2 09->0D  not held
+T260 reg 0xC2 b3 09->01  not held
+T261 reg 0xC2 b4 09->19  not held
+T262 reg 0xC2 b5 09->29  not held
+T263 reg 0xC2 b6 09->49  not held
+T264 reg 0xC2 b7 09->89  not held
+T265 reg 0xC3 b0 00->01  not held
+T266 reg 0xC3 b1 00->02  not held
+T267 reg 0xC3 b2 00->04  not held
+T268 reg 0xC3 b3 00->08  not held
+T269 reg 0xC3 b4 00->10  not held
+T270 reg 0xC3 b5 00->20  not held
+T271 reg 0xC3 b6 00->40  not held
+T272 reg 0xC3 b7 00->80  not held
+T273 reg 0xC4 b0 0E->0F  held  metric=  183.5M  ratio= 1.00  toNN=-0.02
+T274 reg 0xC4 b1 0E->0C  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T275 reg 0xC4 b2 0E->0A  not held
+T276 reg 0xC4 b3 0E->06  held  metric=  183.7M  ratio= 1.00  toNN=-0.01
+T277 reg 0xC4 b4 0E->1E  not held
+T278 reg 0xC4 b5 0E->2E  held  metric=  184.6M  ratio= 1.00  toNN=+0.02
+T279 reg 0xC4 b6 0E->4E  held  metric=  184.3M  ratio= 1.00  toNN=+0.01
+T280 reg 0xC4 b7 0E->8E  held  metric=  184.4M  ratio= 1.00  toNN=+0.01
+T281 reg 0xC5 b0 00->01  held  metric=  184.2M  ratio= 1.00  toNN=+0.01
+T282 reg 0xC5 b1 00->02  held  metric=  184.4M  ratio= 1.00  toNN=+0.01
+T283 reg 0xC5 b2 00->04  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T284 reg 0xC5 b3 00->08  held  metric=  184.6M  ratio= 1.00  toNN=+0.01
+T285 reg 0xC5 b4 00->10  held  metric=  184.4M  ratio= 1.00  toNN=+0.01
+T286 reg 0xC5 b5 00->20  held  metric=  184.7M  ratio= 1.00  toNN=+0.01
+T287 reg 0xC5 b6 00->40  not held
+T288 reg 0xC5 b7 00->80  not held
+T289 reg 0xC6 b0 00->01  held  metric=  184.1M  ratio= 1.00  toNN=+0.00
+T290 reg 0xC6 b1 00->02  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T291 reg 0xC6 b2 00->04  held  metric=  184.4M  ratio= 1.00  toNN=+0.01
+T292 reg 0xC6 b3 00->08  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T293 reg 0xC6 b4: baseline drifted 184.4->199.9M after restore
+   recovering (baseline drift): refresh-rate bounce ...
+   recovery OK: baseline 184.3M (start 184.4M)
+T297 reg 0xC7 b0 00->01  held  metric=  184.7M  ratio= 1.00  toNN=+0.01
+T298 reg 0xC7 b1 00->02  held  metric=  184.4M  ratio= 1.00  toNN=-0.00
+T299 reg 0xC7 b2 00->04  held  metric=  185.2M  ratio= 1.00  toNN=+0.02
+T300 reg 0xC7 b3 00->08  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T301 reg 0xC7 b4 00->10  not held
+T302 reg 0xC7 b5 00->20  not held
+T303 reg 0xC7 b6 00->40  not held
+T304 reg 0xC7 b7 00->80  not held
+T305 reg 0xC8 b0 00->01  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T306 reg 0xC8 b1 00->02  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T307 reg 0xC8 b2 00->04  held  metric=  184.4M  ratio= 1.00  toNN=-0.00
+T308 reg 0xC8 b3 00->08  held  metric=  184.7M  ratio= 1.00  toNN=+0.01
+T309 reg 0xC8 b4 00->10  held  metric=  185.0M  ratio= 1.00  toNN=+0.01
+T310 reg 0xC8 b5 00->20  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T311 reg 0xC8 b6 00->40  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T312 reg 0xC8 b7 00->80  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T313 reg 0xC9 b0 00->01  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T314 reg 0xC9 b1 00->02  held  metric=  184.2M  ratio= 1.00  toNN=-0.01
+T315 reg 0xC9 b2 00->04  held  metric=  184.3M  ratio= 1.00  toNN=-0.00
+T316 reg 0xC9 b3 00->08  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T317 reg 0xC9 b4 00->10  held  metric=  184.9M  ratio= 1.00  toNN=+0.01
+T318 reg 0xC9 b5 00->20  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T319 reg 0xC9 b6 00->40  held  metric=  183.8M  ratio= 1.00  toNN=-0.02
+T320 reg 0xC9 b7 00->80  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T321 reg 0xCA b0 00->01  held  metric=  184.0M  ratio= 1.00  toNN=-0.01
+T322 reg 0xCA b1 00->02  held  metric=  184.2M  ratio= 1.00  toNN=-0.01
+T323 reg 0xCA b2 00->04  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T324 reg 0xCA b3 00->08  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T325 reg 0xCA b4 00->10  held  metric=  184.0M  ratio= 1.00  toNN=-0.00
+T326 reg 0xCA b5 00->20  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T327 reg 0xCA b6 00->40  held  metric=  183.9M  ratio= 1.00  toNN=-0.01
+T328 reg 0xCA b7 00->80  held  metric=  184.7M  ratio= 1.00  toNN=+0.01
+T329 reg 0xCB b0 00->01  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T330 reg 0xCB b1 00->02  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T331 reg 0xCB b2 00->04  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T332 reg 0xCB b3 00->08  held  metric=  184.8M  ratio= 1.00  toNN=+0.01
+T333 reg 0xCB b4 00->10  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T334 reg 0xCB b5 00->20  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T335 reg 0xCB b6 00->40  held  metric=  184.6M  ratio= 1.00  toNN=+0.00
+T336 reg 0xCB b7 00->80  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T337 reg 0xCC b0 10->11  held  metric=  184.4M  ratio= 1.00  toNN=-0.00
+T338 reg 0xCC b1 10->12  held  metric=  184.2M  ratio= 1.00  toNN=-0.01
+T339 reg 0xCC b2 10->14  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T340 reg 0xCC b3 10->18  held  metric=  184.5M  ratio= 1.00  toNN=-0.00
+T341 reg 0xCC b4 10->00  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T342 reg 0xCC b5 10->30  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T343 reg 0xCC b6 10->50  held  metric=  184.2M  ratio= 1.00  toNN=+0.00
+T344 reg 0xCC b7 10->90  held  metric=  184.1M  ratio= 1.00  toNN=-0.01
+T345 reg 0xCD b0 20->21  held  metric=  184.0M  ratio= 1.00  toNN=-0.01
+T346 reg 0xCD b1 20->22  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+T347 reg 0xCD b2 20->24  held  metric=  184.0M  ratio= 1.00  toNN=-0.00
+T348 reg 0xCD b3 20->28  held  metric=  184.6M  ratio= 1.00  toNN=+0.01
+T349 reg 0xCD b4 20->30  held  metric=  184.1M  ratio= 1.00  toNN=+0.00
+T350 reg 0xCD b5 20->00  held  metric=  184.5M  ratio= 1.00  toNN=+0.01
+T351 reg 0xCD b6 20->60  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T352 reg 0xCD b7 20->A0  held  metric=  184.5M  ratio= 1.00  toNN=+0.01
+T353 reg 0xCE b0 10->11  held  metric=  183.6M  ratio= 1.00  toNN=-0.01
+T354 reg 0xCE b1 10->12  held  metric=  184.0M  ratio= 1.00  toNN=+0.00
+T355 reg 0xCE b2 10->14  held  metric=  183.6M  ratio= 1.00  toNN=-0.01
+T356 reg 0xCE b3 10->18  held  metric=  184.4M  ratio= 1.00  toNN=+0.01
+T357 reg 0xCE b4 10->00  not held
+T358 reg 0xCE b5 10->30  not held
+T359 reg 0xCE b6 10->50  not held
+T360 reg 0xCE b7 10->90  not held
+T361 reg 0xCF b0 04->05  held  metric=  183.3M  ratio= 1.00  toNN=-0.02
+T362 reg 0xCF b1 04->06  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T363 reg 0xCF b2 04->00  held  metric=  184.8M  ratio= 1.00  toNN=+0.02
+T364 reg 0xCF b3 04->0C  held  metric=  183.8M  ratio= 1.00  toNN=-0.01
+T365 reg 0xCF b4 04->14  held  metric=  184.5M  ratio= 1.00  toNN=+0.00
+T366 reg 0xCF b5 04->24  held  metric=  184.4M  ratio= 1.00  toNN=+0.00
+T367 reg 0xCF b6 04->44  held  metric=  184.1M  ratio= 1.00  toNN=-0.00
+T368 reg 0xCF b7 04->84  held  metric=  184.2M  ratio= 1.00  toNN=-0.00
+end-state check: DIFFERS 0xA8:00->80 0xAA:00->80 0xAC:00->80 0xB5:20->A0 0xB7:60->E0 0xC0:68->6F 0xCE:10->90
+
+FLAGGED: none

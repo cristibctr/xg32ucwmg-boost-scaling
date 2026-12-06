@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>block9 sweep pattern</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Top 90%: 1px vertical black/white lines (bilinear -> mid-tones -> D004 counts them; NN -> pure B/W -> ~0)
+// Bottom 10%: flat grey 128 = constant "screen is alive" marker (keeps D004 > 0 unless the screen blanks)
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  const w = cv.width = Math.round(innerWidth * dpr), h = cv.height = Math.round(innerHeight * dpr);
+  const split = Math.round(h * 0.9);
+  const img = ctx.createImageData(w, h), d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = y < split ? ((x & 1) ? 255 : 0) : 128, i = (y * w + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+addEventListener('resize', draw); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>D004 scaler-mode comparison</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Clock-synced, LONG windows (20 s) so the UART script can cycle several scaler modes inside each:
+//  idx = floor(ms/20000) % 4 :  0 V 120/136   1 H 120/136   2 V 100/156   3 H 100/156
+// H frames are invariant under any horizontal filter (each row is flat) -> fixed reference.
+const PERIOD = 20000, PATS = [['V',120,136],['H',120,136],['V',100,156],['H',100,156]], N = 4;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let last = -1;
+function size() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); last = -1;
+}
+function draw(idx) {
+  const W = cv.width, H = cv.height, p = PATS[idx], vert = p[0] === 'V';
+  const img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = ((vert ? x : y) & 1) ? p[2] : p[1], i = (y * W + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function tick() {
+  const idx = Math.floor(Date.now() / PERIOD) % N;
+  if (idx !== last) { draw(idx); last = idx; }
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', size); size(); tick();
+</script>
+</body>
+</html>

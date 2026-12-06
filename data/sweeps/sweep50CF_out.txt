@@ -1,0 +1,41 @@
+
+===== soft sweep 2026-12-06 22:34:38 start=1 end=2000 reg20=0x82 baseline=181.6M (NN target 221.7M) =====
+block 0xCF01F400 regs 50..CF: 81 02 00 00 90 01 2F 05 03 07 40 2E 05 00 48 11 00 12 02 00 38 04 60 00 00 0F 00 00 00 00 07 02 00 38 04 60 00 00 0F C0 00 40 11 50 00 88 00 E0 00 00 48 11 1D 00 00 00 11 00 00 00 00 00 0D 80 00 04 80 07 80 07 27 02 00 03 09 01 00 77 00 00 10 00 30 02 86 27 02 00 00 00 00 00 00 00 00 00 F0 00 38 04 00 20 03 60 22 00 00 00 00 00 01 00 B4 18 09 00 0E 00 00 00 00 00 00 00 10 20 10 04   live/unreadable (skipped): 0x84 0x9A 0xA5 0xC0
+T  1 reg 0x50 b0 81->80  held  metric=  181.9M  ratio= 1.00  toNN=+0.01
+T  2 reg 0x50 b1 81->83  held  metric=  181.1M  ratio= 1.00  toNN=-0.01
+T  3 reg 0x50 b2 81->85  held  metric=  181.6M  ratio= 1.00  toNN=+0.00
+T  4 reg 0x50 b3 81->89  held  metric=  181.3M  ratio= 1.00  toNN=-0.00
+T  5 reg 0x50 b4 81->91  held  metric=  181.5M  ratio= 1.00  toNN=+0.00
+T  6 reg 0x50 b5 81->A1  held  metric=  182.0M  ratio= 1.00  toNN=+0.02
+T  7 reg 0x50 b6 81->C1  held  metric=  181.7M  ratio= 1.00  toNN=+0.01
+T  8 reg 0x50 b7 81->01  held  metric=  181.5M  ratio= 1.00  toNN=+0.00
+T  9 reg 0x51 b0 02->03  held  metric=  181.8M  ratio= 1.00  toNN=+0.01
+T 10 reg 0x51 b1 02->00  held  metric=  181.9M  ratio= 1.00  toNN=+0.01
+T 11 reg 0x51 b2 02->06  held  metric=  180.9M  ratio= 1.00  toNN=-0.02
+T 12 reg 0x51 b3 02->0A  held  metric=  180.9M  ratio= 1.00  toNN=-0.02
+T 13 reg 0x51 b4 02->12  held  metric=  181.4M  ratio= 1.00  toNN=-0.01
+T 14 reg 0x51 b5 02->22  held  metric=  181.1M  ratio= 1.00  toNN=-0.02
+T 15 reg 0x51 b6 02->42  held  metric=  181.6M  ratio= 1.00  toNN=-0.00
+T 16 reg 0x51 b7 02->82  held  metric=  181.6M  ratio= 1.00  toNN=-0.00
+T 17 reg 0x52 b0 00->01  not held
+T 18 reg 0x52 b1 00->02  not held
+T 19 reg 0x52 b2 00->04  not held
+T 20 reg 0x52 b3 00->08  not held
+T 21 reg 0x52 b4 00->10  not held
+T 22 reg 0x52 b5 00->20  not held
+T 23 reg 0x52 b6 00->40  not held
+T 24 reg 0x52 b7 00->80  not held
+T 25 reg 0x53 b0 00->01  held  metric=  181.4M  ratio= 1.00  toNN=+0.00
+T 26 reg 0x53 b1 00->02  held  metric=  181.4M  ratio= 1.00  toNN=+0.00
+T 27 reg 0x53 b2 00->04  held  metric=  181.2M  ratio= 1.00  toNN=+0.00
+T 28 reg 0x53 b3 00->08  held  metric=  180.9M  ratio= 1.00  toNN=-0.01
+T 29 reg 0x53 b4 00->10  held  metric=  181.2M  ratio= 1.00  toNN=-0.01
+T 30 reg 0x53 b5 00->20  held  metric=  181.0M  ratio= 1.00  toNN=-0.01
+T 31 reg 0x53 b6 00->40  held  metric=  181.2M  ratio= 1.00  toNN=-0.00
+T 32 reg 0x53 b7 00->80  held  metric=  181.2M  ratio= 1.00  toNN=-0.00
+T 33 reg 0x54 b0 90->91  held  metric=    0.0M  ratio= 0.00  toNN=-4.53  <-- changed (verify; reading is not monotonic in sharpness)
+T 34 reg 0x54 b1: RESTORE FAILED -- stopping (power-cycle the monitor to reset)
+emergency restore 0xCF01F550 <- 90
+end-state check: DIFFERS 0x52:00->80 0x54:90->80 0x84:1D->20 0x96:27->26 0x9A:09->0A 0xC0:B4->B8
+
+FLAGGED: T33(0x54 b0 ratio 0.00 toNN -4.53)

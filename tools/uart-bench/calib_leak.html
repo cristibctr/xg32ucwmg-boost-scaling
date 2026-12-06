@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>D004 leak + V/H proof</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Clock-synced cycle, idx = floor(ms/4000) % 11:
+//  0 V 0/255   1 H 0/255   2 V 100/156   3 H 100/156   4 V 120/136   5 H 120/136
+//  6 flat 3    7 flat 8    8 flat 16     9 flat 247    10 flat 252
+// Flats measure how strongly D004 reacts to NEAR-black / NEAR-white codes (what a small leak would create).
+const PERIOD = 4000;
+const PATS = [['V',0,255],['H',0,255],['V',100,156],['H',100,156],['V',120,136],['H',120,136],
+              ['F',3],['F',8],['F',16],['F',247],['F',252]];
+const N = PATS.length;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let last = -1;
+function size() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); last = -1;
+}
+function draw(idx) {
+  const W = cv.width, H = cv.height, p = PATS[idx];
+  if (p[0] === 'F') { ctx.fillStyle = `rgb(${p[1]},${p[1]},${p[1]})`; ctx.fillRect(0, 0, W, H); return; }
+  const img = ctx.createImageData(W, H), d = img.data, vert = p[0] === 'V';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = ((vert ? x : y) & 1) ? p[2] : p[1], i = (y * W + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function tick() {
+  const idx = Math.floor(Date.now() / PERIOD) % N;
+  if (idx !== last) { draw(idx); last = idx; }
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', size); size(); tick();
+</script>
+</body>
+</html>

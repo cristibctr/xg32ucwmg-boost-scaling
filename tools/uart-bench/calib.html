@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>D004 light-meter calibration</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Pattern index is derived from the PC wall clock so the UART script (same PC clock) knows
+// which pattern is on screen without anyone watching:  idx = floor(ms / PERIOD) % N
+const PERIOD = 4000;
+// 0 black, 1 white, 2 grey128, 3 grey186 (~50% light), 4 grey146 (~29% light),
+// 5 1px vertical lines, 6 1px horizontal lines
+const N = 7;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let last = -1;
+
+function size() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = window.innerWidth + 'px';
+  cv.style.height = window.innerHeight + 'px';
+  cv.width = Math.round(window.innerWidth * dpr);   // draw in DEVICE pixels so 1 line = 1 source pixel
+  cv.height = Math.round(window.innerHeight * dpr);
+  last = -1;
+}
+
+function draw(idx) {
+  const w = cv.width, h = cv.height;
+  const fill = v => { ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, 0, w, h); };
+  if (idx === 0) fill(0);
+  else if (idx === 1) fill(255);
+  else if (idx === 2) fill(128);
+  else if (idx === 3) fill(186);
+  else if (idx === 4) fill(146);
+  else {
+    const img = ctx.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const on = (idx === 5 ? x : y) & 1;
+      const i = (y * w + x) * 4, v = on ? 255 : 0;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+}
+
+function tick() {
+  const idx = Math.floor(Date.now() / PERIOD) % N;
+  if (idx !== last) { draw(idx); last = idx; }
+  requestAnimationFrame(tick);
+}
+window.addEventListener('resize', size);
+size(); tick();
+</script>
+</body>
+</html>

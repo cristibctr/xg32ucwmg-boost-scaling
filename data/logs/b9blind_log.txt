@@ -1,0 +1,132 @@
+
+===== blind sweep 2026-12-06 20:50:46 start=1 end=128 baseline=174.7M =====
+T  1 reg 0x20 b0 80->81  held  metric=  133.4M  ratio= 0.76  <-- changed
+T  2 reg 0x20 b1 80->82  held  metric=   19.8M  ratio= 0.11  <-- *** BIG DROP (crisp or blank?) ***
+T  3 reg 0x20 b2 80->84  held  metric=   79.0M  ratio= 0.45  <-- changed
+T  4 reg 0x20 b3 80->88  held  metric=   19.3M  ratio= 0.11  <-- *** BIG DROP (crisp or blank?) ***
+T  5 reg 0x20 b4 80->90  held  metric=  175.6M  ratio= 1.00
+T  6 reg 0x20 b5 80->A0  held  metric=   19.3M  ratio= 0.11  <-- *** BIG DROP (crisp or blank?) ***
+T  7 reg 0x20 b6 80->C0  held  metric=  175.0M  ratio= 1.00
+T  8 reg 0x20 b7 80->00  held  metric=   75.1M  ratio= 0.43  <-- changed
+T  9 reg 0x50 b0 81->80  held  metric=  176.0M  ratio= 1.01
+T 10 reg 0x50 b1 81->83  held  metric=  175.5M  ratio= 1.00
+T 11 reg 0x50 b2 81->85  held  metric=  176.2M  ratio= 1.00
+T 12 reg 0x50 b3 81->89  held  metric=  175.2M  ratio= 1.00
+T 13 reg 0x50 b4 81->91  held  metric=  175.6M  ratio= 1.00
+T 14 reg 0x50 b5 81->A1  held  metric=  175.6M  ratio= 1.00
+T 15 reg 0x50 b6 81->C1  held  metric=  175.3M  ratio= 1.00
+T 16 reg 0x50 b7 81->01  held  metric=  176.5M  ratio= 1.00
+T 17 reg 0x51 b0 02->03  held  metric=  174.5M  ratio= 0.99
+T 18 reg 0x51 b1 02->00  held  metric=  174.8M  ratio= 1.00
+T 19 reg 0x51 b2 02->06  held  metric=  174.7M  ratio= 1.00
+T 20 reg 0x51 b3 02->0A  held  metric=  175.3M  ratio= 1.00
+T 21 reg 0x51 b4 02->12  held  metric=  173.6M  ratio= 0.99
+T 22 reg 0x51 b5 02->22  held  metric=  175.9M  ratio= 1.00
+T 23 reg 0x51 b6 02->42  held  metric=  175.4M  ratio= 1.00
+T 24 reg 0x51 b7 02->82  held  metric=  175.9M  ratio= 1.00
+T 25 reg 0x55 b0 01->00  held  metric=  175.8M  ratio= 1.00
+T 26 reg 0x55 b1 01->03  held  metric=  175.3M  ratio= 1.00
+T 27 reg 0x55 b2 01->05  held  metric=  175.3M  ratio= 1.00
+T 28 reg 0x55 b3 01->09  held  metric=  174.9M  ratio= 1.00
+T 29 reg 0x55 b4 01->11  held  metric=  176.2M  ratio= 1.00
+T 30 reg 0x55 b5 01->21  held  metric=  175.6M  ratio= 1.00
+T 31 reg 0x55 b6 01->41  held  metric=  175.9M  ratio= 1.00
+T 32 reg 0x55 b7 01->81  held  metric=  175.2M  ratio= 1.00
+T 33 reg 0x5F b0 11->10  held  metric=  175.6M  ratio= 1.00
+T 34 reg 0x5F b1 11->13  held  metric=  174.0M  ratio= 0.99
+T 35 reg 0x5F b2 11->15  held  metric=  173.5M  ratio= 0.99
+T 36 reg 0x5F b3 11->19  held  metric=  174.2M  ratio= 0.99
+T 37 reg 0x5F b4 11->01  held  metric=  173.2M  ratio= 0.99
+T 38 reg 0x5F b5 11->31  held  metric=  175.5M  ratio= 1.00
+T 39 reg 0x5F b6 11->51  held  metric=  174.8M  ratio= 1.00
+T 40 reg 0x5F b7 11->91  held  metric=  174.6M  ratio= 0.99
+T 41 reg 0x62 b0 02->03  NOT HELD (enforced)
+T 42 reg 0x62 b1 02->00  NOT HELD (enforced)
+T 43 reg 0x62 b2 02->06  NOT HELD (enforced)
+T 44 reg 0x62 b3 02->0A  NOT HELD (enforced)
+T 45 reg 0x62 b4 02->12  NOT HELD (enforced)
+T 46 reg 0x62 b5 02->22  NOT HELD (enforced)
+T 47 reg 0x62 b6 02->42  NOT HELD (enforced)
+T 48 reg 0x62 b7 02->82  NOT HELD (enforced)
+T 49 reg 0x6E b0 07->06  held  metric=    0.0M  ratio= 0.00  <-- *** BIG DROP (crisp or blank?) ***
+T 50 reg 0x6E b1 07->05  held  metric=  174.9M  ratio= 1.00
+T 51 reg 0x6E b2 07->03  held  metric=  174.9M  ratio= 1.00
+T 52 reg 0x6E b3 07->0F  held  metric=  175.2M  ratio= 1.00
+T 53 reg 0x6E b4 07->17  held  metric=  175.7M  ratio= 1.00
+T 54 reg 0x6E b5 07->27  held  metric=  176.1M  ratio= 1.00
+T 55 reg 0x6E b6 07->47  held  metric=  175.8M  ratio= 1.00
+T 56 reg 0x6E b7 07->87  held  metric=  175.3M  ratio= 1.00
+T 57 reg 0x6F b0 02->03  NOT HELD (enforced)
+T 58 reg 0x6F b1 02->00  NOT HELD (enforced)
+T 59 reg 0x6F b2 02->06  NOT HELD (enforced)
+T 60 reg 0x6F b3 02->0A  NOT HELD (enforced)
+T 61 reg 0x6F b4 02->12  NOT HELD (enforced)
+T 62 reg 0x6F b5 02->22  NOT HELD (enforced)
+T 63 reg 0x6F b6 02->42  NOT HELD (enforced)
+T 64 reg 0x6F b7 02->82  NOT HELD (enforced)
+T 65 reg 0x7A b0 11->10  held  metric=  175.4M  ratio= 1.00
+T 66 reg 0x7A b1 11->13  held  metric=  175.6M  ratio= 1.00
+T 67 reg 0x7A b2 11->15  held  metric=  174.9M  ratio= 1.00
+T 68 reg 0x7A b3 11->19  held  metric=  174.6M  ratio= 1.00
+T 69 reg 0x7A b4 11->01  held  metric=  176.1M  ratio= 1.00
+T 70 reg 0x7A b5 11->31  held  metric=  175.5M  ratio= 1.00
+T 71 reg 0x7A b6 11->51  held  metric=  176.1M  ratio= 1.00
+T 72 reg 0x7A b7 11->91  held  metric=  175.2M  ratio= 1.00
+T 73 reg 0x83 b0 11->10  NOT HELD (enforced)
+T 74 reg 0x83 b1 11->13  NOT HELD (enforced)
+T 75 reg 0x83 b2 11->15  NOT HELD (enforced)
+T 76 reg 0x83 b3 11->19  NOT HELD (enforced)
+T 77 reg 0x83 b4 11->01  NOT HELD (enforced)
+T 78 reg 0x83 b5 11->31  NOT HELD (enforced)
+T 79 reg 0x83 b6 11->51  NOT HELD (enforced)
+T 80 reg 0x83 b7 11->91  NOT HELD (enforced)
+T 81 reg 0x88 b0 11->10  held  metric=  175.0M  ratio= 1.00
+T 82 reg 0x88 b1 11->13  held  metric=  175.8M  ratio= 1.00
+T 83 reg 0x88 b2 11->15  held  metric=  176.8M  ratio= 1.01
+T 84 reg 0x88 b3 11->19  held  metric=  175.7M  ratio= 1.00
+T 85 reg 0x88 b4 11->01  held  metric=  175.5M  ratio= 1.00
+T 86 reg 0x88 b5 11->31  held  metric=  174.4M  ratio= 1.00
+T 87 reg 0x88 b6 11->51  held  metric=  175.7M  ratio= 1.00
+T 88 reg 0x88 b7 11->91  held  metric=  175.7M  ratio= 1.00
+T 89 reg 0x8F b0 80->81  held  metric=  175.8M  ratio= 1.00
+T 90 reg 0x8F b1 80->82  held  metric=    0.0M  ratio= 0.00  <-- *** BIG DROP (crisp or blank?) ***
+T 91 reg 0x8F b2 80->84  held  metric=    0.0M  ratio= 0.00  <-- *** BIG DROP (crisp or blank?) ***
+T 92 reg 0x8F b3 80->88  held  metric=    0.0M  ratio= 0.00  <-- *** BIG DROP (crisp or blank?) ***
+T 93 reg 0x8F b4 80->90  held  metric=  175.7M  ratio= 1.00
+T 94 reg 0x8F b5 80->A0  held  metric=  173.6M  ratio= 0.99
+T 95 reg 0x8F b6 80->C0  held  metric=  175.6M  ratio= 1.00
+T 96 reg 0x8F b7 80->00  held  metric=  176.0M  ratio= 1.00
+T 97 reg 0x99 b0 03->02  held  metric=  176.0M  ratio= 1.00
+T 98 reg 0x99 b1 03->01  held  metric=  175.5M  ratio= 1.00
+T 99 reg 0x99 b2 03->07  held  metric=  176.1M  ratio= 1.00
+T100 reg 0x99 b3 03->0B  held  metric=  175.8M  ratio= 1.00
+T101 reg 0x99 b4 03->13  held  metric=  175.1M  ratio= 1.00
+T102 reg 0x99 b5 03->23  held  metric=  175.8M  ratio= 1.00
+T103 reg 0x99 b6 03->43  held  metric=  175.2M  ratio= 1.00
+T104 reg 0x99 b7 03->83  held  metric=    0.0M  ratio= 0.00  <-- *** BIG DROP (crisp or blank?) ***
+T105 reg 0xBE b0 01->00  NOT HELD (enforced)
+T106 reg 0xBE b1 01->03  NOT HELD (enforced)
+T107 reg 0xBE b2 01->05  NOT HELD (enforced)
+T108 reg 0xBE b3 01->09  NOT HELD (enforced)
+T109 reg 0xBE b4 01->11  NOT HELD (enforced)
+T110 reg 0xBE b5 01->21  NOT HELD (enforced)
+T111 reg 0xBE b6 01->41  NOT HELD (enforced)
+T112 reg 0xBE b7 01->81  NOT HELD (enforced)
+T113 reg 0xC4 b0 0E->0F  held  metric=  176.7M  ratio= 1.00
+T114 reg 0xC4 b1 0E->0C  held  metric=  176.1M  ratio= 1.00
+T115 reg 0xC4 b2 0E->0A  NOT HELD (enforced)
+T116 reg 0xC4 b3 0E->06  held  metric=  176.2M  ratio= 1.00
+T117 reg 0xC4 b4 0E->1E  NOT HELD (enforced)
+T118 reg 0xC4 b5 0E->2E  held  metric=  175.5M  ratio= 1.00
+T119 reg 0xC4 b6 0E->4E  held  metric=  176.5M  ratio= 1.00
+T120 reg 0xC4 b7 0E->8E  held  metric=  175.2M  ratio= 1.00
+T121 reg 0xCF b0 04->05  held  metric=  175.3M  ratio= 1.00
+T122 reg 0xCF b1 04->06  held  metric=  175.5M  ratio= 1.00
+T123 reg 0xCF b2 04->00  held  metric=  175.2M  ratio= 1.00
+T124 reg 0xCF b3 04->0C  held  metric=  175.1M  ratio= 1.00
+T125 reg 0xCF b4 04->14  held  metric=  176.0M  ratio= 1.00
+T126 reg 0xCF b5 04->24  held  metric=  175.8M  ratio= 1.00
+T127 reg 0xCF b6 04->44  held  metric=  175.6M  ratio= 1.00
+T128 reg 0xCF b7 04->84  held  metric=  175.3M  ratio= 1.00
+
+FLAGGED: T1(0x20 b0 ratio 0.76), T2(0x20 b1 ratio 0.11), T3(0x20 b2 ratio 0.45), T4(0x20 b3 ratio 0.11), T6(0x20 b5 ratio 0.11), T8(0x20 b7 ratio 0.43), T49(0x6E b0 ratio 0.00), T90(0x8F b1 ratio 0.00), T91(0x8F b2 ratio 0.00), T92(0x8F b3 ratio 0.00), T104(0x99 b7 ratio 0.00)

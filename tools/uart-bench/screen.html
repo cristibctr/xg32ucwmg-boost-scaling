@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>pattern screen</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+  #msg{position:fixed;left:20px;top:20px;color:#888;font:16px sans-serif;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">Press F11 for fullscreen. The measurement scripts will switch patterns here.</div>
+<script>
+// Pattern page driven by patsrv.py. Draws 1px vertical (o=v) / horizontal (o=h) line pairs a/b, or flat a.
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), msg = document.getElementById('msg');
+let cur = null;
+function draw(s) {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  const W = cv.width = Math.round(innerWidth * dpr), H = cv.height = Math.round(innerHeight * dpr);
+  // o: v | h | flat | v0..v9 / h0..h9 = lines only inside screen tenth N (rest black)
+  const img = ctx.createImageData(W, H), d = img.data, vert = s.o[0] === 'v', flat = s.o === 'flat';
+  const band = s.o.length === 2 ? +s.o[1] : -1, bx0 = Math.floor(W * band / 10), bx1 = Math.floor(W * (band + 1) / 10);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const inb = band < 0 || (x >= bx0 && x < bx1);
+    const v = !inb ? 0 : flat ? s.a : ((((vert ? x : y) & 1) ? s.b : s.a)), i = (y * W + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+async function poll() {
+  try {
+    const s = await (await fetch('/state', {cache: 'no-store'})).json();
+    if (window.reloadGen === undefined) window.reloadGen = s.reload || 0;
+    else if ((s.reload || 0) !== window.reloadGen) { location.reload(); return; }   // remote reload (keeps F11 fullscreen)
+    if (!cur || s.id !== cur.id) {
+      cur = s; draw(s);
+      // ack only after the frame containing the new pattern has been presented
+      requestAnimationFrame(() => requestAnimationFrame(() => fetch('/ack?id=' + s.id, {cache: 'no-store'}).catch(() => {})));
+    }
+  } catch (e) {}
+  setTimeout(poll, 50);
+}
+addEventListener('resize', () => cur && draw(cur));
+addEventListener('keydown', () => { msg.style.display = 'none'; });
+document.addEventListener('fullscreenchange', () => { msg.style.display = 'none'; });
+setTimeout(() => { msg.style.display = 'none'; }, 8000);
+poll();
+</script>
+</body>
+</html>

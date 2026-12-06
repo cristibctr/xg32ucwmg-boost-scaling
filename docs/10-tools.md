@@ -1,0 +1,86 @@
+# 10 – Tools and reproduction
+
+Everything here runs on Windows with Python 3 (`pip install pyserial`) and PowerShell 7. The UART scripts expect the
+Leon2M console on a COM port (examples use `COM4`).
+
+> ⚠️ Scripts marked **WRITES** change live scaler registers. They restore what they touch and self-heal through a
+> refresh-rate bounce, but a bad write can blank or garble the picture until a mode change or power cycle. Don't point
+> them at unknown address ranges. In particular, never write to `0xD00x` blocks, which may feed OLED
+> brightness/protection.
+
+## Setup
+
+1. **Wire the console:** J29 pin 1 = RX, pin 3 = TX, pin 9/10 = GND, 3.3 V logic, 115200 8N1 (see
+   [02](02-hardware-and-console.md)).
+2. **Switch the monitor to Boost.** Set the PC to 1920 × 1080 @ 480 Hz. Keep the panel awake (disable the proximity
+   sensor).
+3. **Start the pattern server and page:**
+   - Run `py tools/uart-bench/patsrv.py`.
+   - On the monitor, open `http://127.0.0.1:8765/` and press F11. Leave it there.
+4. **Sanity check:** `py tools/uart-bench/uart_rd.py 20` should print `{'20': '80'}` (stock) and three metric readings.
+
+## Bench infrastructure
+
+| File | Purpose |
+|---|---|
+| `patsrv.py` | Local pattern server (`/set`, `/state`, `/ack`, `/acked`, `/reload`), bound to 127.0.0.1 |
+| `screen.html` | Full-screen pattern page driven by the server: `v`/`h`/`flat`, per-tenth `v0`–`v9`/`h0`–`h9`, acks after the frame is presented, remote reload |
+| `patctl.py` | `show(o, a, b)`, `page_alive()`, `reload_page()` |
+| `modebounce.ps1` | Re-runs the monitor's mode setup by switching the display 480 → 240 → saved Hz. Finds the monitor by EDID ID `AUSAA07` |
+| `ddc.ps1` | DDC/CI VCP get/set/caps via dxva2, e.g. `ddc.ps1 get 0x87` (OSD Sharpness) |
+
+## Read-only scripts
+
+| Script | Usage | What it does |
+|---|---|---|
+| `uart_rd.py` | `uart_rd.py 20,24,F0` | Read block 9 registers + 3 metric samples |
+| `uart_readregs.py` | `uart_readregs.py COM4 label` | Curated register capture |
+| `uart_dumpranges.py` | `uart_dumpranges.py COM4 label` | Whole-block dumps for 4K-vs-Boost diffs |
+| `uart_dump2.py` | `uart_dump2.py COM4 label` | D004 block + per-mode table dump |
+| `uart_bankdump.py` | `uart_bankdump.py COM4 label` | All 11 bank-table entries × 0x100 registers |
+| `uart_tick.py` | `uart_tick.py COM4 [passes]` | Which registers change by themselves (counters) |
+| `uart_d004meter.py` | with `calib*.html` open | Use D004 as a light meter for clock-synced test patterns |
+| `uart_bands.py` | `uart_bands.py COM4 [a/b] [rounds]` | V/H per screen tenth (is the blur uniform?) |
+| `uart_histo.py` | `uart_histo.py COM4 step` | Flat-grey response of the D004 words |
+
+## Experiment scripts (WRITES)
+
+| Script | Usage | What it does |
+|---|---|---|
+| `uart_write.py` | `uart_write.py COM4 0xCF01F480 0x82` | One write with before/after readback |
+| `uart_wdiag.py` | – | Write + rapid reads (does the firmware revert it?) |
+| `uart_b9blind.py` | with `sweep.html` | Original blind single-bit sweep |
+| `uart_b9sweep.py` | – | Early interactive sweep (spoken test numbers) |
+| `uart_b9soft.py` | `uart_b9soft.py COM4 1 999999 D0-FF [base]` | Main bit sweep: hold check, V measure, in-sweep H check, restore, drift guard, self-recovery |
+| `uart_wonly.py` | `uart_wonly.py COM4 CF01F400 D0,D3,...` | Write-only strobe probe for registers that don't read back |
+| `uart_cmp.py` | `uart_cmp.py COM4 2 "20=80" "20=82,F0=01"` | Compare configurations: V/H on several contrast pairs under the same config (`CMP_PAIRS`, `CMP_SETTLE` env vars) |
+| `uart_val20.py` | – | All 256 values of one register, scored against NN |
+| `uart_modes.py`, `uart_modes2.py` | with `calib_modes.html` | Earlier clock-synced mode comparisons |
+
+Config syntax for `uart_cmp.py`:
+- `20=82` writes block 9 register `0x20`.
+- `0.0B=0C` writes block 0 register `0x0B`.
+- `D00301D4=20008000` writes an absolute address.
+
+## Static analysis
+
+| File | What it does |
+|---|---|
+| `scan_b9writes.py`, `scan_b9all.py` | Find every scaler-helper call targeting block 8/9 in the Leon2M runtime. Need capstone (`PYLIBS`) and the runtime image extracted from the ASUS package (`FW_RUNTIME`) |
+| `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split |
+
+## Test pages
+
+`sweep.html`, `vpat.html`, `htest.html`, `sbs.html`, `calib.html`, `calib_vh.html`, `calib_leak.html` and
+`calib_modes.html` are the earlier static or clock-synced patterns. `screen.html` supersedes them for automated work.
+
+## Applying the approximation
+
+With the console connected, run:
+
+```
+wmem 0xCF01F480 0x82
+```
+
+This is volatile: it lasts until a power cycle and survives Boost/4K switches. Hard edges become crisp, while
+low-contrast detail stays bilinear. To undo it, write `0x80` or power-cycle.

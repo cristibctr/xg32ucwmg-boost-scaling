@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>D004 V-vs-H nearest-neighbour proof</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;cursor:none;}
+  canvas{display:block;position:fixed;left:0;top:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Clock-synced cycle (idx = floor(ms/4000) % 8), same pixel values in both orientations:
+// 0 V 0/255   1 H 0/255   2 V 64/192   3 H 64/192   4 V 100/156   5 H 100/156   6 V 120/136   7 H 120/136
+// True nearest-neighbour in the horizontal scaler => V and H frames hold the SAME pixel-value multiset
+// => D004 reads must match pairwise. Bilinear or sharpening => V differs from H.
+const PERIOD = 4000, PAIRS = [[0, 255], [64, 192], [100, 156], [120, 136]], N = 8;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let last = -1;
+function size() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); last = -1;
+}
+function draw(idx) {
+  const W = cv.width, H = cv.height, [a, b] = PAIRS[idx >> 1], vert = (idx & 1) === 0;
+  const img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = ((vert ? x : y) & 1) ? b : a, i = (y * W + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function tick() {
+  const idx = Math.floor(Date.now() / PERIOD) % N;
+  if (idx !== last) { draw(idx); last = idx; }
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', size); size(); tick();
+</script>
+</body>
+</html>
