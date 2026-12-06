@@ -56,15 +56,17 @@ getting a live debug console on the scaler, and several thousand automated regis
 docs/                 write-up (start with 01)
 docs/archive/         earlier reports from the firmware-only phase
 tools/uart-bench/     UART console scripts, pattern server, test pages, Windows helpers
-tools/firmware/       NVTSC_IMG container parser (no firmware included)
+tools/firmware/       NVTSC_IMG container parser/extractor + disassembly exporter (no firmware included)
+tools/ghidra/         Ghidra memory map, seeds, function names, headless runner + how to reproduce
 data/register-dumps/  live register dumps (4K vs Boost, all scaler banks, OSD sharpness variants)
 data/sweeps/          bit-sweep and value-search outputs
 data/logs/            raw experiment logs
 photos/               macro photos of the panel subpixels (4K reference vs Boost)
 ```
 
-**Not included:** ASUS firmware images and update packages (download them from ASUS), datasheets, third-party
-decompilations, and disassembly dumps of the firmware.
+**Not included:** ASUS firmware images and update packages (download them from ASUS), datasheets, and third-party
+decompilations. The firmware disassembly and the Ghidra project can be regenerated from the official package. See
+[tools/ghidra/README.md](tools/ghidra/README.md).
 
 ## Disclaimer
 

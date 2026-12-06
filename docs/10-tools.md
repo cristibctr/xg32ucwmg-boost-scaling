@@ -67,7 +67,9 @@ Config syntax for `uart_cmp.py`:
 | File | What it does |
 |---|---|
 | `scan_b9writes.py`, `scan_b9all.py` | Find every scaler-helper call targeting block 8/9 in the Leon2M runtime. Need capstone (`PYLIBS`) and the runtime image extracted from the ASUS package (`FW_RUNTIME`) |
-| `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split |
+| `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split. Also `extract-runtime` / `flash-image` to regenerate the analysed images |
+| `tools/firmware/export_disasm.py` | Regenerates the 19 annotated disassembly listings of the key routines |
+| `tools/ghidra/` | Ghidra memory map, seeds, names and headless runner. See its [README](../tools/ghidra/README.md) |
 
 ## Test pages
 

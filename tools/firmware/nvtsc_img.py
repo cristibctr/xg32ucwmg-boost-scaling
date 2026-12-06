@@ -234,10 +234,34 @@ def _cmd_readva(args):
     print("VA 0x%06x (flash 0x%x):" % (va, img.va_to_flash(va)), img.read_va(va, n).hex(" "))
 
 
+LEON2M_RUNTIME_LEN = 0x205580
+
+
+def _cmd_extract_runtime(args):
+    """Write the Leon2M main runtime (base 0, VA == file offset) -- the image analysed with capstone/Ghidra."""
+    img = load(args[0])
+    data = img.read_va(0, LEON2M_RUNTIME_LEN)
+    open(args[1], "wb").write(data)
+    print("wrote %s (0x%x bytes)" % (args[1], len(data)))
+
+
+def _cmd_flash_image(args):
+    """Lay every chunk at its flash address in a 0xFF-filled image (flash-layout view; Ghidra prep reads
+    the Leon2M shared-service runtime from flash 0x206000 of this file)."""
+    img = load(args[0])
+    end = max(c.flash_addr + c.size for c in img.chunks)
+    out = bytearray(b"\xff" * end)
+    for c in img.chunks:
+        out[c.flash_addr:c.flash_addr + c.size] = c.payload
+    open(args[1], "wb").write(out)
+    print("wrote %s (0x%x bytes)" % (args[1], len(out)))
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
-        print("commands: map <container> [runtime] | verify <container> | readva <container> <va> [n]")
+        print("commands: map <container> [runtime] | verify <container> | readva <container> <va> [n]"
+              " | extract-runtime <container> <out.bin> | flash-image <container> <out.bin>")
         return 2
     cmd = argv[1]
     rest = argv[2:]
@@ -247,6 +271,10 @@ def main(argv):
         return _cmd_verify(rest)
     if cmd == "readva":
         return _cmd_readva(rest)
+    if cmd == "extract-runtime":
+        return _cmd_extract_runtime(rest)
+    if cmd == "flash-image":
+        return _cmd_flash_image(rest)
     print("unknown command:", cmd)
     return 2
 
