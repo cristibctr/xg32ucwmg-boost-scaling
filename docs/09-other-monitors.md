@@ -11,8 +11,7 @@ The 32" 4K 240 Hz / 1080p 480 Hz WOLED panel is shared by several monitors. Publ
 - **General.** PC Gamer's coverage of dual-mode monitors describes interpolation in the low-resolution mode as the
   norm. The Alienware AW2725QF (an LCD) is the one probable exception.
 
-No vendor firmware is known to give true integer scaling in this panel's 1080p/480 Hz mode. This fits a limit in
-the scaler hardware rather than an ASUS settings choice.
+The original review found no verified vendor fix. These reports do not establish a common hardware limit.
 
 ## Related reverse-engineering work (Novatek NT68500 family)
 
@@ -24,10 +23,5 @@ the scaler hardware rather than an ASUS settings choice.
 
 ## If you own one of these monitors
 
-- **1080p @ 480 Hz will be horizontally soft.** That's fixed in the scaler hardware; no setting fixes it.
-- **OSD Sharpness** works on the already-stretched image. Values above 50 sharpen and below 50 soften. It can't restore
-  exact doubling.
-- **If you have UART access** (monitor opened), `wmem 0xCF01F480 0x82` gives crisp hard edges until power-off. Read
-  [02](02-hardware-and-console.md) first.
-- **What would actually help:** a scaler with a copy mode, or a panel that accepts half-width rows. That's a hardware
-  design decision for monitor makers. It's worth asking for when buying, and worth reporting to the vendor.
+Use the [column test](../tools/column-test.html) to check a specific unit. The register addresses and
+measurements here apply to the XG32UCWMG. Do not transfer them to another model.

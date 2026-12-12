@@ -15,11 +15,12 @@ Disassembly used capstone (SPARC big-endian) and Ghidra. No firmware is included
   - 16 chunks, each with a `0x20`-byte header: big-endian `u32 [flash_addr, size, csum, flags=0x04000000]` plus 16
     reserved bytes. The first header is at `0x20`, and the chain ends exactly at end-of-file.
   - **Checksums:** per chunk, `csum = sum(payload) & 0xFFFF`. For the USB-stick path there's a whole-file 16-bit sum
-    in the filename. There's **no signature, encryption or rollback check**.
+    in the filename. The parser does not verify update policy or recovery.
   - The Leon2M runtime is chunk 5 (flash `0x246000`, `0x1F0000` bytes) plus chunk 6 (flash `0x436000`, `0x15580`
     bytes), giving runtime VA `0x000000`–`0x20557F` (VA = flash − `0x246000`).
   - [`tools/firmware/nvtsc_img.py`](../tools/firmware/nvtsc_img.py) parses and re-serialises the container
     byte-identically (round-trip verified on MCM105).
+- MCM103 has 15 chunks, a single 0x1FF720-byte Leon2M chunk at flash `0x246000` and 17,536 trailing bytes.
 - Strings: `Scaler NT68575`, `NT68500 Leon2M system`, LG T-CON update messages (`LGD FW(T-Con) status`), DFR messages
   (`OLEDIIC_Set_DFR_*`), and a shared build string `PG32UCDP_NT68580`.
 
@@ -36,22 +37,22 @@ User_SelPanel 0x12F590  (DFR bit 0xA8035F18 b30)  → panel index 3 = 3840×1080
 
 Register helpers:
 - `w8` `0xE8728`, `w16` `0xE8918`, `bitfield` `0xE87BC`, `r8` `0xE86CC`.
-- Address = `0xCF000000 | ((bankTable[blk] + reg) << 2)`, with the bank table at `0x1F2410`.
+- For selector 9 the address is `0xCF000000 | ((bankTable[9] + reg) << 2)`. The table starts at `0x1F2410`.
+- For selector 8 the three write helpers iterate through banks 0 to 7. The byte reader uses bank 0.
 
 ## Findings that matter for the blur
 
-- **Scaler init `0x100524`** sets block 9 control once:
-  - `0x20` bit 7 (at `0x1005AC`), `0x24 = 0`, `0x54 = 2`, `0x6E = 7`, `0x88 = 0x10`, `0x8E = 3`, `0x90` bits, plus clocks.
-  - It's mode-independent, which is why a live write to `0x20` persists.
-- **ModeSel writes per mode:**
+- **Scaler init at 0x100524** uses selector 8 for the byte write to `0x24` and the bit 7 update to `0x20`.
+  [Replay of both versions](11-boost-audit.md) shows that neither operation reaches block 9.
+- **ModeSel writes per mode**
   - Block 9 geometry and control (`0x50`/`0x51`/`0x54`/`0x6E`/`0x86`/`0x88`/`0x8D`/`0xC4`).
   - Block 0: width 3840, height 1080, `0x90 |= 0x20`, `0x91` bit 0 = 1 with bits [2:1] = 0, and ratio `0x92`/`0x94`.
   - 4K 240 Hz and Boost take the same long path and set the control bits **identically**. Only geometry and ratio
     differ.
-  - Registers `0x54`/`0x62`/`0x6F`/`0xBE` are rewritten continuously by this code family (`0x1029FC`–`0x103930`),
-    which explains why writes to them snap back.
-- **No coefficient upload to the scaler.** There are no loops writing variable data into block 8/9 or into D003. D003
-  has step/size/bypass registers only.
+  - Some registers changed back soon after a test. The low bytes at `0x62` and `0x6F` changed in the
+    final snapshot. An immediate read alone cannot establish continuous firmware enforcement.
+- **No confirmed filter upload to block 9.** The direct-call search has unresolved selectors and cannot
+  exclude indirect or hardware-controlled behaviour.
 - **Panel timing tables** (`0x1F04DE`, `0x1F7FF8`) only hold 3840-wide modes. The 288-byte panel timing table is
   identical in MCM103 and MCM105.
 - **The `0xD004` module (`0xEF50C`–`0xF1E48`, 48 MMIO sites)** is the only loadable-coefficient engine in the image:

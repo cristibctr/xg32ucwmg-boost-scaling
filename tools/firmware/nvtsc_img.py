@@ -8,6 +8,7 @@ Run with:  py -I nvtsc_img.py <cmd> ...
 
 GROUND TRUTH established against the real MCM105 files (this repo):
   * Container magic (16 bytes): 7f 4e 56 54 53 43 5f 49 4d 47 10 ff fe fd 00 00
+    Byte 10 gives the chunk count (0x10 in MCM105, 0x0F in MCM103).
       = "\\x7fNVTSC_IMG\\x10\\xff\\xfe\\xfd\\x00\\x00"
   * Bytes 0x10..0x1F are 0xFF filler.
   * First chunk header at offset 0x20. Headers are 0x20 bytes:
@@ -20,22 +21,23 @@ GROUND TRUTH established against the real MCM105 files (this repo):
   * The chunk chain ends EXACTLY at end-of-file for the shipping stick image
     (XG32UCWMG.bin, 0x331B80). The "unpacked" V105.bin is the same 16 chunks
     padded with 0xFF to 0x340000.
-  * NO signature / encryption / rollback / model / version check anywhere.
-    Integrity = the per-chunk 16-bit additive sum only.
+  * This parser checks per-chunk sums. It cannot verify updater policy or recovery.
 
 LEON2M CODE MAPPING (important -- differs from the single-chunk assumption):
   The extracted Leon2M runtime (outputs/code-trace/MCM105-main-runtime.bin,
   len 0x205580, base-0 so VA == file offset) is NOT one chunk. It is the
-  concatenation of two adjacent-in-flash chunks:
+  concatenation of two adjacent-in-flash chunks in MCM105:
         chunk @ flash_addr 0x246000  size 0x1F0000   -> runtime VA 0x000000..0x1EFFFF
         chunk @ flash_addr 0x436000  size 0x015580   -> runtime VA 0x1F0000..0x20557F
   So:  flash_addr(VA) = LEON2M_FLASH_BASE + VA,  LEON2M_FLASH_BASE = 0x246000.
+  MCM103 has a single 0x1FF720-byte runtime chunk at the same base.
   (The small chunk at flash_addr 0x108000, size 0x1960, is NOT the Leon2M code;
    that earlier assumption was wrong for this image.)
 """
 import struct, sys, os
 
 MAGIC = bytes.fromhex("7f4e565453435f494d4710fffefd0000")
+MAGIC_103 = bytes.fromhex("7f4e565453435f494d470ffffefd0000")
 FIRST_CHUNK_OFF = 0x20
 HDR_SIZE = 0x20
 LEON2M_FLASH_BASE = 0x246000     # runtime VA 0 maps to this flash address
@@ -77,7 +79,7 @@ class NvtscImage:
 
     def _parse(self):
         d = self.raw
-        if d[:16] != MAGIC:
+        if d[:16] not in (MAGIC_103, MAGIC):
             raise ValueError("bad magic: %s" % d[:16].hex(" "))
         off = FIRST_CHUNK_OFF
         idx = 0
@@ -92,6 +94,21 @@ class NvtscImage:
             idx += 1
         self.chain_end = off
         self.trailer = bytes(d[off:])
+        if len(self.chunks) != d[10]:
+            raise ValueError(f"expected {d[10]} chunks, parsed {len(self.chunks)}")
+
+    def runtime(self):
+        """Return the one or two contiguous Leon2M chunks for these releases."""
+        lengths = (0x1FF720,) if self.raw[:16] == MAGIC_103 else (0x1F0000, 0x15580)
+        addr = LEON2M_FLASH_BASE
+        parts = []
+        for size in lengths:
+            c = self.chunk_for_flash(addr)
+            if c is None or c.flash_addr != addr or c.size != size or c.computed_csum != c.csum:
+                raise ValueError(f"missing or invalid Leon2M chunk at {addr:#x}")
+            parts.append(c.payload)
+            addr += size
+        return b"".join(parts)
 
     # ---- integrity ----
     def chunk_errors(self):
@@ -173,8 +190,8 @@ class NvtscImage:
         for c in self.chunks:
             ok = "OK" if c.csum == c.computed_csum else "**DIFF**"
             tag = ""
-            if c.flash_addr == 0x246000:
-                tag = "  <- Leon2M lo (VA 0..0x1EFFFF)"
+            if c.flash_addr == LEON2M_FLASH_BASE:
+                tag = f"  <- Leon2M (VA 0..0x{c.size - 1:X})"
             elif c.flash_addr == 0x436000:
                 tag = "  <- Leon2M hi (VA 0x1F0000..)"
             elif c.flash_addr == 0x0:
@@ -183,10 +200,8 @@ class NvtscImage:
                   % (c.index, c.hdr_off, c.flash_addr, c.size, c.csum, ok,
                      c.computed_csum, c.flags, tag))
         if runtime is not None:
-            lo = self.chunk_for_flash(0x246000)
-            hi = self.chunk_for_flash(0x436000)
-            joined = (lo.payload + hi.payload) if (lo and hi) else b""
-            print("  Leon2M(lo+hi) len=0x%x == runtime len=0x%x : %s"
+            joined = self.runtime()
+            print("  Leon2M len=0x%x == runtime len=0x%x : %s"
                   % (len(joined), len(runtime), joined == runtime))
 
 
@@ -234,13 +249,10 @@ def _cmd_readva(args):
     print("VA 0x%06x (flash 0x%x):" % (va, img.va_to_flash(va)), img.read_va(va, n).hex(" "))
 
 
-LEON2M_RUNTIME_LEN = 0x205580
-
-
 def _cmd_extract_runtime(args):
     """Write the Leon2M main runtime (base 0, VA == file offset) -- the image analysed with capstone/Ghidra."""
     img = load(args[0])
-    data = img.read_va(0, LEON2M_RUNTIME_LEN)
+    data = img.runtime()
     open(args[1], "wb").write(data)
     print("wrote %s (0x%x bytes)" % (args[1], len(data)))
 

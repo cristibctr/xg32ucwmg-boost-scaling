@@ -1,38 +1,28 @@
-# ASUS ROG Strix OLED XG32UCWMG: why 1080p @ 480 Hz is blurry, and why it can't be fixed
+# ASUS XG32UCWMG · Horizontal blur at 1080p and 480 Hz
 
 An investigation of the horizontal blur in the 1920 × 1080 / 480 Hz "Boost" (dual-mode) setting of the ASUS XG32UCWMG
 (Novatek NT68575 scaler, LG Display 31.5" WOLED panel). It covers firmware reverse engineering, opening the monitor,
 getting a live debug console on the scaler, and several thousand automated register experiments.
 
-## TL;DR
+## Findings
 
-- **Symptom:** in Boost mode a 1080p image is doubled to the 4K panel. Vertically it's perfect (each row is
-  repeated exactly), but horizontally it's soft. A 1-pixel vertical line becomes a bright pair of columns with a dim
-  column on each side, instead of a clean 2-pixel-wide line.
-- **Where it happens:** the two directions are doubled by different parts.
-  - **Vertical 1080 → 2160** happens **inside the LG panel**, which drives two physical rows with the same data. This
-    is exact and is the reason 480 Hz is possible at all.
-  - **Horizontal 1920 → 3840** happens **inside the Novatek scaler**, in a hardware block at MMIO `0xCF01F400`
-    ("block 9"). It takes 1920 columns in and produces 3840 out.
-- **What the scaler does:** it's a fixed, centre-aligned **2-tap bilinear interpolator**:
+**No tested setting has shown exact pixel doubling at 480 Hz.** The investigation remains open.
+The [firmware replay and log review](docs/11-boost-audit.md) correct two earlier conclusions.
 
-  ```
-  out[2k]   = ¼·x[k−1] + ¾·x[k]
-  out[2k+1] = ¾·x[k]   + ¼·x[k+1]
-  ```
+- The monitor accepts 1920 × 1080 in Boost mode. Block 9 takes 1920 columns and produces 3840.
+  It keeps 1080 rows. The photos and line tests support vertical row pairing inside the panel.
+- A single bright column spreads across several physical columns. A centre-aligned linear blend fits the
+  shape. The exact weights remain unmeasured.
+- The firmware uses selector 8 to write to banks 0 through 7. The startup call previously attributed to
+  block 9 does **not** set its sharpness byte.
+- The sweep left 34 changed bytes after failed hold checks. This includes both output width fields.
+  The old results cannot exclude a control that needs two writes.
+- On five extra gray pairs, register `0x20 = 0x69` gave a mean vertical/horizontal counter mismatch of
+  **5.95%**, compared with **43.90%** for the previous black/white candidate `0x82`. The counter cannot
+  measure individual columns. Neither setting is a verified fix.
 
-  That's exactly the measured `[¼ ¾ ¾ ¼]` footprint. The blur is identical across the whole screen width.
-- **Can it be fixed?** **No, not with anything reachable on this hardware.**
-  - Every register of the scaler block (0x00–0xFF) was tested live, including write-only probes, and so were all
-    256 values of the only filter-related register. None switches to nearest-neighbour (pixel duplication).
-  - The firmware never loads filter coefficients; the kernel is fixed in silicon.
-  - The firmware's panel timing table only has 3840-wide panel modes, so the stretch can't be handed to the panel.
-  - Sharpening after the blend can't undo it exactly (see [root cause](docs/06-root-cause.md)).
-- **Best approximation found:** writing `0x82` (stock `0x80`) to block 9 register `0x20` (address `0xCF01F480`).
-  - Effect: hard black/white edges become perfectly crisp, but low-contrast detail is still blended.
-  - Persistence: lost on power cycle. Needs the UART console.
-- **Other monitors:** the LG 32GS95UE and ASUS PG32UCDP (same panel family) show the same horizontal-only
-  smoothing. No vendor firmware is known to fix it.
+[Download or open the local column test](tools/column-test.html) to check the panel with a macro camera.
+It needs no serial connection. For offline analysis run `python tools/audit_boost.py`.
 
 ## Documentation
 
@@ -40,14 +30,15 @@ getting a live debug console on the scaler, and several thousand automated regis
 |---|---|
 | [01 – The problem](docs/01-problem.md) | What dual mode is, what the blur looks like, photos, constraints |
 | [02 – Hardware access and UART console](docs/02-hardware-and-console.md) | Opening the monitor, debug header pinout, console commands, safety |
-| [03 – Measurement method](docs/03-measurement-method.md) | How the picture was judged blind via the chip's own statistics engine; the V/H test |
+| [03 – Measurement method](docs/03-measurement-method.md) | What the image counter measures and how to interpret it |
 | [04 – Register map](docs/04-register-map.md) | Everything learned about the scaler's register banks |
 | [05 – Experiments and results](docs/05-experiments.md) | Every sweep/test, with numbers |
-| [06 – Root cause](docs/06-root-cause.md) | The kernel, the maths, why vertical is clean, why no sharpening can fix it |
+| [06 – Root cause](docs/06-root-cause.md) | Evidence for the two axes and the limits of the interpolation model |
 | [07 – Firmware analysis](docs/07-firmware-analysis.md) | Static reverse engineering of the MCM103/MCM105 firmware |
 | [08 – Dead ends and corrections](docs/08-dead-ends-and-corrections.md) | Hypotheses that were wrong, and why |
 | [09 – Other monitors](docs/09-other-monitors.md) | Same-panel monitors and the wider picture |
 | [10 – Tools and reproduction](docs/10-tools.md) | How to run the scripts in `tools/` |
+| [11 – Firmware replay and log review](docs/11-boost-audit.md) | Corrected bank selection, delayed writes and optical test candidates |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
@@ -55,6 +46,8 @@ getting a live debug console on the scaler, and several thousand automated regis
 ```
 docs/                 write-up (start with 01)
 docs/archive/         earlier reports from the firmware-only phase
+tools/audit_boost.py  offline analysis of the original captures
+tools/column-test.html   optical test with local reference levels
 tools/uart-bench/     UART console scripts, pattern server, test pages, Windows helpers
 tools/firmware/       NVTSC_IMG container parser/extractor + disassembly exporter (no firmware included)
 tools/ghidra/         Ghidra memory map, seeds, function names, headless runner + how to reproduce

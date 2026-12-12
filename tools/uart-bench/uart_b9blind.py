@@ -71,7 +71,7 @@ try:
         got = rd(addr)
         if got != new:
             wr(addr, orig); cur = None
-            logp(f"T{n:3d} reg 0x{reg:02X} b{bit} {orig:02X}->{new:02X}  NOT HELD (enforced)")
+            logp(f"T{n:3d} reg 0x{reg:02X} b{bit} {orig:02X}->{new:02X}  NOT HELD")
             continue
         time.sleep(0.35)                       # let a few frames through
         m = metric(3)

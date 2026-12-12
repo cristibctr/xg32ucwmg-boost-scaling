@@ -4,7 +4,7 @@
 #   With 0x20=0x82 (now) this reads ~182M; true nearest-neighbour should read like the
 #   horizontal-lines reference ~222M (horizontal filters cannot touch horizontal lines).
 # Each bit of block9 reg 0x20 and of neighbours 0x21..0x2F is flipped, hold-checked,
-# measured, then RESTORED (~0.6 s per test). Unheld (enforced/read-only) bits are skipped.
+# measured, then restored. A failed hold check can also mean a staged byte.
 # OWNER-APPROVED WRITES ONLY.   Usage:  py uart_b9soft.py COMx [start_test] [end_test] [regs e.g. 00-17,30-4B] [block base hex, default CF01F400]
 import os, sys, time, re, serial, statistics as st
 
@@ -73,7 +73,8 @@ try:
     AUTO = patctl.page_alive()
 except Exception:
     AUTO = False
-if AUTO: patctl.show("v", 120, 136)
+if AUTO and not patctl.show("v", 120, 136):
+    s.close(); log.close(); sys.exit("V pattern not acknowledged")
 s.write(b"\r"); drain_until("MDBG", 0.4)
 start20 = rd(B9 + 0x20 * 4)
 base = metric(4)
@@ -100,7 +101,8 @@ def recover(why):
     subprocess.run(["pwsh", "-NoProfile", "-File", os.path.join(HERE, "modebounce.ps1"), "240", "4"],
                    capture_output=True, timeout=60)
     time.sleep(5)
-    if AUTO: patctl.show("v", 120, 136)
+    if AUTO and not patctl.show("v", 120, 136):
+        return False
     s.write(b"\r"); drain_until("MDBG", 0.5)
     nb = metric(4)
     ok = bool(nb) and abs(nb / base0 - 1) < 0.05
@@ -123,12 +125,15 @@ try:
         wr(addr, new); time.sleep(0.15)
         got = rd(addr)
         if got != new:
-            if got != orig and not restore(addr, orig):
+            # The next register may commit a pending low byte. Reading the
+            # old value does not cancel that pending write (see audit_boost.py).
+            if not restore(addr, orig):
                 logp(f"T{n:3d} reg 0x{reg:02X}: RESTORE FAILED after unheld write")
-                if recover("unheld write left reg changed"):
-                    live.add(reg); cur = None; base = base0; continue
-                logp("   -- stopping"); break
+                break
             cur = None
+            if got is None:
+                logp(f"T{n:3d} reg 0x{reg:02X}: missing readback -- stopping")
+                break
             logp(f"T{n:3d} reg 0x{reg:02X} b{bit} {orig:02X}->{new:02X}  not held")
             continue
         time.sleep(0.35)
@@ -136,27 +141,31 @@ try:
         hinfo = ""
         if AUTO and m is not None and base and abs(m / base - 1) > 0.03:
             # in-sweep verification: same bit on HORIZONTAL lines (a pure H-filter cannot change them)
-            patctl.show("h", 120, 136); mh_set = metric(3)
-            wr(addr, orig); time.sleep(0.25); mh_base = metric(3)
-            wr(addr, new); patctl.show("v", 120, 136); time.sleep(0.1)
-            if mh_set and mh_base:
+            if not patctl.show("h", 120, 136):
+                raise RuntimeError("H pattern not acknowledged")
+            mh_set = metric(3)
+            if not restore(addr, orig):
+                raise RuntimeError(f"Unverified H reference at {addr:#x}")
+            time.sleep(0.25); mh_base = metric(3)
+            if not patctl.show("v", 120, 136):
+                raise RuntimeError("V pattern not acknowledged")
+            time.sleep(0.1)
+            if mh_set is not None and mh_base:
                 dh = mh_set / mh_base
-                hinfo = f"  H:{mh_base/1e6:.1f}->{mh_set/1e6:.1f}M (x{dh:.3f})  V/H={m/mh_set:.3f}"
-                if abs(dh - 1) < 0.03: hinfo += "  <== H UNCHANGED: REAL HORIZONTAL EFFECT"
+                ratio = f"{m/mh_set:.3f}" if mh_set else "undefined"
+                hinfo = f"  H:{mh_base/1e6:.1f}->{mh_set/1e6:.1f}M (x{dh:.3f})  V/H={ratio}"
+                if abs(dh - 1) < 0.03: hinfo += "  <== H within 3% of reference"
         if not restore(addr, orig):
-            time.sleep(1.0); v = rd(addr)
-            if v is not None and v != new:
-                logp(f"T{n:3d} reg 0x{reg:02X} b{bit}: firmware-managed (now 0x{v:02X}, not our 0x{new:02X}) -- skipping reg")
-                live.add(reg); cur = None; continue
             logp(f"T{n:3d} reg 0x{reg:02X} b{bit}: RESTORE FAILED")
-            if recover("restore failed") and rd(addr) != new:
-                live.add(reg); cur = None; base = base0; continue
-            logp("   -- stopping"); break
-        back = orig; cur = None
+            break
+        cur = None
         time.sleep(0.3)
         nb = metric(2)
-        if nb: base = 0.7 * base + 0.3 * nb
-        if nb and abs(nb / base0 - 1) > 0.05:
+        if nb is None:
+            logp(f"T{n:3d} missing baseline after restore -- stopping")
+            break
+        base = 0.7 * base + 0.3 * nb
+        if abs(nb / base0 - 1) > 0.05:
             logp(f"T{n:3d} reg 0x{reg:02X} b{bit}: baseline drifted {base0/1e6:.1f}->{nb/1e6:.1f}M after restore")
             if recover("baseline drift"):
                 live.add(reg); base = base0; continue      # skip the rest of this (state-latching) register
@@ -167,7 +176,6 @@ try:
         if r is None: tag = "  <-- NO METRIC"
         elif abs(m - NN_TARGET) < 0.03 * NN_TARGET: tag = "  <-- *** NN-LIKE (verify with V/H) ***"
         elif r < 0.97 or r > 1.03: tag = "  <-- changed (verify; reading is not monotonic in sharpness)"
-        if back != orig: tag += f"  !! RESTORE MISMATCH (read {back})"
         if tag: flags.append((n, reg, bit, r, toward))
         logp(f"T{n:3d} reg 0x{reg:02X} b{bit} {orig:02X}->{new:02X}  held  metric={m/1e6 if m else 0:7.1f}M  "
              f"ratio={r if r else 0:5.2f}  toNN={toward if toward is not None else 0:+5.2f}{tag}{hinfo}")
@@ -183,7 +191,9 @@ finally:
     end_snap = {r: rd(BASE + r * 4) for r in REGS}
     diff = [f"0x{r:02X}:{snap[r]:02X}->{end_snap[r]:02X}" for r in REGS
             if snap[r] is not None and end_snap[r] is not None and snap[r] != end_snap[r]]
-    logp("end-state check: " + ("all regs back to start" if not diff else "DIFFERS " + " ".join(diff)))
+    missing = [f"0x{r:02X}" for r in REGS if snap[r] is None or end_snap[r] is None]
+    logp("end-state check: " + ("readable bytes match" if not diff else "DIFFERS " + " ".join(diff)))
+    if missing: logp("Unverified bytes: " + " ".join(missing))
     s.close()
     logp("\nFLAGGED: " + (", ".join(f"T{n}(0x{r:02X} b{b} ratio {x if x else 0:.2f} toNN {t if t is not None else 0:+.2f})"
                                      for n, r, b, x, t in flags) or "none"))

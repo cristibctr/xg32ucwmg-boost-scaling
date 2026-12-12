@@ -1,10 +1,11 @@
 # 10 – Tools and reproduction
 
-Everything here runs on Windows with Python 3 (`pip install pyserial`) and PowerShell 7. The UART scripts expect the
-Leon2M console on a COM port (examples use `COM4`).
+Start with the [offline review](11-boost-audit.md) and [column test](../tools/column-test.html).
+Neither needs a serial connection. The Windows bench uses Python 3 (`pip install pyserial`) and PowerShell 7.
+The UART scripts expect the Leon2M console on a COM port (examples use `COM4`).
 
-> ⚠️ Scripts marked **WRITES** change live scaler registers. They restore what they touch and self-heal through a
-> refresh-rate bounce, but a bad write can blank or garble the picture until a mode change or power cycle. Don't point
+> ⚠️ Scripts marked **WRITES** change live scaler registers. Some writes can take effect only after a later
+> write. Readback and a refresh-rate change cannot guarantee restoration. A bad write can blank or garble the picture. Don't point
 > them at unknown address ranges. In particular, never write to `0xD00x` blocks, which may feed OLED
 > brightness/protection.
 
@@ -51,8 +52,8 @@ Leon2M console on a COM port (examples use `COM4`).
 | `uart_wdiag.py` | – | Write + rapid reads (does the firmware revert it?) |
 | `uart_b9blind.py` | with `sweep.html` | Original blind single-bit sweep |
 | `uart_b9sweep.py` | – | Early interactive sweep (spoken test numbers) |
-| `uart_b9soft.py` | `uart_b9soft.py COM4 1 999999 D0-FF [base]` | Main bit sweep: hold check, V measure, in-sweep H check, restore, drift guard, self-recovery |
-| `uart_wonly.py` | `uart_wonly.py COM4 CF01F400 D0,D3,...` | Write-only strobe probe for registers that don't read back |
+| `uart_b9soft.py` | Historical test | A byte sweep cannot isolate paired registers. The revised loop also restores unheld bytes |
+| `uart_wonly.py` | Historical test | Immediate readback cannot distinguish staged bytes from write-only registers |
 | `uart_cmp.py` | `uart_cmp.py COM4 2 "20=80" "20=82,F0=01"` | Compare configurations: V/H on several contrast pairs under the same config (`CMP_PAIRS`, `CMP_SETTLE` env vars) |
 | `uart_val20.py` | – | All 256 values of one register, scored against NN |
 | `uart_modes.py`, `uart_modes2.py` | with `calib_modes.html` | Earlier clock-synced mode comparisons |
@@ -66,7 +67,8 @@ Config syntax for `uart_cmp.py`:
 
 | File | What it does |
 |---|---|
-| `scan_b9writes.py`, `scan_b9all.py` | Find every scaler-helper call targeting block 8/9 in the Leon2M runtime. Need capstone (`PYLIBS`) and the runtime image extracted from the ASUS package (`FW_RUNTIME`) |
+| `scan_b9writes.py`, `scan_b9all.py` | List direct calls with literal selector 9. Set `FW_RUNTIME` to an MCM103 or MCM105 runtime or stock container. Requires Capstone. Use `scan_b9all.py 8 9` to separate broadcasts from block 9 |
+| `tools/firmware/replay_banks.py` | Replay both stock startup sequences and synthetic controls under Unicorn |
 | `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split. Also `extract-runtime` / `flash-image` to regenerate the analysed images |
 | `tools/firmware/export_disasm.py` | Regenerates the 19 annotated disassembly listings of the key routines |
 | `tools/ghidra/` | Ghidra memory map, seeds, names and headless runner. See its [README](../tools/ghidra/README.md) |
@@ -76,13 +78,7 @@ Config syntax for `uart_cmp.py`:
 `sweep.html`, `vpat.html`, `htest.html`, `sbs.html`, `calib.html`, `calib_vh.html`, `calib_leak.html` and
 `calib_modes.html` are the earlier static or clock-synced patterns. `screen.html` supersedes them for automated work.
 
-## Applying the approximation
+## Choosing a candidate
 
-With the console connected, run:
-
-```
-wmem 0xCF01F480 0x82
-```
-
-This is volatile: it lasts until a power cycle and survives Boost/4K switches. Hard edges become crisp, while
-low-contrast detail stays bilinear. To undo it, write `0x80` or power-cycle.
+The original `0x82` setting gave a low black/white counter reading. The extra gray tests favoured `0x69` on
+the counter metric. The [new comparison](11-boost-audit.md) explains the limits of both results.

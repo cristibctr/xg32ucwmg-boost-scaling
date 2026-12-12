@@ -103,12 +103,12 @@ names = [f"{o.upper()} {a}/{b}" for o, a, b in PATS]
 logp(f"\nD004 0x40 (M) by config and pattern   (configs that failed to hold: {fails or 'none'})")
 logp(f"{'config':24s}" + "".join(f"{n:>11s}" for n in names))
 for label, _ in CONFIGS:
-    logp(f"{label:24s}" + "".join(f"{mean(p, label)/1e6:11.1f}" if mean(p, label) else f"{'-':>11s}" for p in PATS))
-logp("\nV/H under the SAME config (1.00 = true nearest-neighbour; H column should stay ~constant):")
+    logp(f"{label:24s}" + "".join(f"{mean(p, label)/1e6:11.1f}" if mean(p, label) is not None else f"{'-':>11s}" for p in PATS))
+logp("\nV/H under the SAME config (1.00 = matching counters; check H against the reference):")
 for label, _ in CONFIGS:
     out = []
     for i in range(0, len(PATS), 2):
         v, h = mean(PATS[i], label), mean(PATS[i + 1], label)
-        out.append(f"{PATS[i][1]}/{PATS[i][2]}: {v/h:.3f}" if v and h else f"{PATS[i][1]}/{PATS[i][2]}: -")
+        out.append(f"{PATS[i][1]}/{PATS[i][2]}: {v/h:.3f}" if v is not None and h else f"{PATS[i][1]}/{PATS[i][2]}: -")
     logp(f"  {label:22s} " + "   ".join(out))
 log.close()

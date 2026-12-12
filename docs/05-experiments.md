@@ -1,7 +1,7 @@
 # 05 – Experiments and results
 
-Chronological. Raw outputs are in [`data/`](../data/). Unless stated otherwise, every write was restored immediately
-after measuring.
+Chronological. Raw outputs are in [`data/`](../data/). The scripts attempted to restore each change.
+The [offline review](11-boost-audit.md) found persistent differences in several runs.
 
 ## A. Before the teardown (DisplayPort / DDC only)
 
@@ -36,17 +36,17 @@ Test page [`sweep.html`](../tools/uart-bench/sweep.html): 90% 1-px V-lines 0/255
 | Write | Metric | Reading |
 |---|---|---|
 | baseline `0x20 = 0x80` | 174.7 M | blended |
-| `0x20 → 0x82` (bit 1) | 19.8 M | V-line area has zero mid-tones (crisp) |
+| `0x20 → 0x82` (bit 1) | 19.8 M | Near the gray-band floor |
 | `0x20 → 0x88` (bit 3) | 19.3 M | same |
 | `0x20 → 0xA0` (bit 5) | 19.3 M | same |
 
 With `0x82` written and left in place, macro photos showed **pure black gaps and paired lit columns** (2 on / 2 off),
 which is what NN looks like *on hard 0/255 edges*. A half-width bypass was ruled out: the grey band read full-width.
 
-## D. Is `0x82` true nearest-neighbour? No.
+## D. Test of `0x82` at different contrasts
 
 Leak test ([`calib_leak.html`](../tools/uart-bench/calib_leak.html)):
-- V 0/255 read 0.9 M vs H 0. The lit stripes are exactly 255, so the black neighbours get zero weight.
+- V 0/255 read 0.9 M vs H 0. The counter also gives zero for some dark grays. It cannot determine the exact levels.
 
 Soft-grey pairs ([`uart_modes.py`](../tools/uart-bench/uart_modes.py), [`modes_log.txt`](../data/logs/modes_log.txt)),
 V/H at 120/136 | 100/156:
@@ -62,40 +62,34 @@ V/H at 120/136 | 100/156:
 | `A8` | 1.13 | 0.83 |
 | `AA` | 1.15 | 0.85 |
 
-Values above 1 mean overshoot. The pattern is contrast-dependent:
-- Contrast 255: perfect.
-- Contrast 56: mostly sharpened.
-- Contrast 16: identical to stock.
+The response depends on contrast. A ratio above 1 only says that V exceeded H. It cannot measure optical overshoot.
 
-So `0x82` is an **edge-adaptive sharpener after the blend**, not a kernel change.
+The attempts to set register `0x25` to `20`, `08` and `00` failed. All three clear bit 4 of the original
+`3A`. Other writes held. Bits 0–3 and 5 gave an immediate hold mask of `2F`. Its function remains unknown.
 
-The idea that register `0x25` (`0x3A` = 58) is the edge threshold died:
-- `0x25` writes don't hold.
-- No firmware code writes `0x25` or `0x27` (static scan [`scan_b9writes.py`](../tools/uart-bench/scan_b9writes.py)).
+## E. Automated bench and block 9 sweep (6–7 Dec)
 
-## E. Automated bench + full block 9 sweep (6–7 Dec)
-
-With the wires taped and the pattern server running, [`uart_b9soft.py`](../tools/uart-bench/uart_b9soft.py) flipped
-every bit of every block 9 register. It hold-checked each flip and measured V 120/136. For any change it also measured
-H under the same config ("H UNCHANGED → REAL HORIZONTAL EFFECT"). Then it restored the register. A drift guard
-triggers self-recovery via a refresh-rate bounce.
+[The sweep](../tools/uart-bench/uart_b9soft.py) checked immediate readback and measured V 120/136 on
+held writes. Some runs also measured H for large changes. The [audit](11-boost-audit.md) counts completed
+rows and shows which changes persisted. Treat these historical results as preliminary.
 
 | Run | Registers | Outcome |
 |---|---|---|
 | Run 2 | `0x20`–`0x2F` | Hits only `0x20` (b2, b3, b5, b7), `0x24` (b0, b1), `0x26` b7. `0x24` and clearing `0x20` b7 also move H → 2-D enhancement |
 | Run 3 (`uart_modes2.py`) | combos | `20=02`: V/H 0.885 / 0.890, but H jumps 221.8 → 242.8 M → not a horizontal kernel |
-| Run 4 | `0x00`–`0x4F` | `0x40` b7 = mute; `0x4B` b0 changes the statistics only; everything else locked or no effect |
-| Run 5 | `0x50`–`0xCF` | Size/step registers only zoom/crop; `0x8E`, `0xA1` b0 and `0xC6` b4 latch bad states (auto-recovered); no kernel control |
+| Run 4 | `0x00`–`0x4F` | `0x40` b7 = mute; `0x4B` b0 changes the statistics only; several offsets skipped |
+| Run 5 | `0x50`–`0xCF` | Geometry changed during testing. The script reported restore failures or drift near `0x8E`, `0xA1` and `0xC6` |
 | Run 6 (`uart_cmp.py`) | block 0 `0x00`–`0x0B` | Changes the D004 reading wildly but also H → statistics/"ruler" config, not the picture |
-| Write-only probe ([`uart_wonly.py`](../tools/uart-bench/uart_wonly.py)) | all never-holding regs in `0x00`–`0xCF` (304 writes) | No effect |
-| **7 Dec** | **`0xD0`–`0xFF`** ([`sweepD0_out.txt`](../data/sweeps/sweepD0_out.txt), [`wonlyD0_out.txt`](../data/sweeps/wonlyD0_out.txt)) | `0xD0`–`0xD7` read-only constants (same in every bank). One hit: `0xF0` b0 (see G). Write-only probe of 33 non-holding regs: no effect |
+| Write-only probe ([`uart_wonly.py`](../tools/uart-bench/uart_wonly.py)) | selected offsets in `0x00`–`0xCF` (304 writes) | No effect |
+| **7 Dec** | **`0xD0`–`0xFF`** ([`sweepD0_out.txt`](../data/sweeps/sweepD0_out.txt), [`wonlyD0_out.txt`](../data/sweeps/wonlyD0_out.txt)) | Ten bytes changed at the end of the run. The later probe repeated the `F0` bit 0 effect |
 
 Sweep outputs: [`data/sweeps/`](../data/sweeps/). Main log: [`b9soft_log.txt`](../data/logs/b9soft_log.txt).
 
 ## F. All 256 values of `0x20`
 
-[`uart_val20.py`](../tools/uart-bench/uart_val20.py) scored every value by its distance from NN over the 120/136,
-100/156 and 60/196 pairs ([`val20_out.txt`](../data/sweeps/val20_out.txt)):
+[`uart_val20.py`](../tools/uart-bench/uart_val20.py) measured all 256 values on the 120/136,
+100/156 and 60/196 pairs. The [original score](../data/sweeps/val20_out.txt) used H at the starting value
+`0x82` as its reference. It excluded 16 values with a zero V reading. The revised script keeps those zeros.
 
 ```
 0x9E  score 0.157   120/136 V/H 0.998   100/156 V/H 0.870   60/196 V/H 0.993
@@ -104,11 +98,11 @@ Sweep outputs: [`data/sweeps/`](../data/sweeps/). Main log: [`b9soft_log.txt`](.
 0x82  score 0.699   120/136 V/H 0.824   100/156 V/H 0.781   60/196 V/H 0.696
 ```
 
-The best values get close on some pairs and miss on others; 40/216 and 30/90 were also off. That's sharpening, not NN.
+The best values get close on some pairs and miss on others; 40/216 and 30/90 were also off. See the [five extra pairs](11-boost-audit.md) for a comparison with `0x69`.
 
 ## G. `0xF0` bit 0 (7 Dec)
 
-The 0xD0–0xFF sweep flagged `0xF0` b0 as a real horizontal effect (V/H 0.82 → 0.89 with H unchanged). The full
+The 0xD0–0xFF sweep flagged `0xF0` b0 (V/H 0.82 → 0.89 with less than 1% change in H). The later
 comparison ([`uart_cmp.py`](../tools/uart-bench/uart_cmp.py)):
 
 | Config | 120/136 | 100/156 | 60/196 | 40/216 | V 0/255 |
@@ -118,13 +112,13 @@ comparison ([`uart_cmp.py`](../tools/uart-bench/uart_cmp.py)):
 | `20=82` | 0.819 | 0.788 | 0.695 | 1.699 | 0.9 M |
 | `20=82, F0=01` | 0.861 | 0.714 | 0.661 | 1.012 | 94.1 M |
 
-With `F0` b0 set, `0x20` stops mattering. This bit switches the `0x20` enhancement stage off or reroutes around it.
-Hard edges stay blended, so it isn't NN.
+With `F0` bit 0 set, the readings for `0x80` and `0x82` were close. The test followed changes to
+ten other bytes. A bypass is one possible explanation. The experiment did not identify a specific circuit.
 
 ## H. Characterising the blur itself
 
-- **Band test** ([`uart_bands.py`](../tools/uart-bench/uart_bands.py)): V/H ≈ 0.79–0.83 in every screen tenth, i.e. a
-  constant phase.
+- **Band test** ([`uart_bands.py`](../tools/uart-bench/uart_bands.py)): V/H ≈ 0.79–0.83 in every screen tenth, according to the original notes.
+  The raw band measurements are missing.
 - **Flat-grey response** of the metric ([`uart_histo.py`](../tools/uart-bench/uart_histo.py),
   [`histo_log.txt`](../data/logs/histo_log.txt)): non-monotonic, so the V/H criterion is required.
 - **OSD Sharpness mapping.** Read via DDC ([`ddc.ps1`](../tools/uart-bench/ddc.ps1)) and bank dumps at 0 / 50 / 100:
@@ -133,11 +127,5 @@ Hard edges stay blended, so it isn't NN.
 
 ## Result
 
-Every reachable control was tried:
-- every block 9 register and bit;
-- every value of the only filter-adjacent register;
-- the write-only strobes;
-- the other banks and the OSD.
-
-None of them produces V/H = 1.00 on all contrast pairs, so the scaler can't be switched to pixel duplication. Why
-this is a hardware limit is explained in [06](06-root-cause.md).
+No tested setting demonstrated exact duplication. The [review](11-boost-audit.md) explains the remaining
+uncertainty and gives a direct optical test.

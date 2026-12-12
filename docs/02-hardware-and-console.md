@@ -66,7 +66,9 @@ MMIO address = 0xCF000000 | ((bank + reg) << 2)
 Bank table (firmware `0x1F2410`): `2600 2700 2800 2900 2A00 5D00 2400 7F00 7D00 7D00 7E00`. "Block 9" is bank
 `0x7D00`, i.e. base `0xCF01F400`, so block 9 register `0x20` is at `0xCF01F480`.
 
-16-bit fields are split: the low byte is at register R and the high byte at R+1 (address +4).
+For a 16-bit field the low byte is at R and the high byte is at R+1 (address +4).
+An immediate read can miss a pending low byte. The firmware write helpers also handle selector 8 as a
+broadcast to banks 0 through 7. See the [replay and log review](11-boost-audit.md).
 
 ## Teardown photos
 
@@ -105,8 +107,8 @@ controller board and its flat cables are at the bottom.
   The monitor's proximity sensor was disabled in ASUS DisplayWidget so the panel stayed on while the monitor lay
   face-down on the bench.
 - Taping the wires in place made the bench hands-free, so experiments could be fully automated.
-- **Self-recovery without a power cycle.** Switching the PC's refresh rate 480 → 240 → 480 Hz
-  ([`modebounce.ps1`](../tools/uart-bench/modebounce.ps1)) re-runs the firmware's mode selection and restores all
-  geometry registers. Block 9 register `0x20` survives this; a power cycle resets everything.
+- **Recovery observations.** Switching the PC's refresh rate 480 → 240 → 480 Hz
+  ([`modebounce.ps1`](../tools/uart-bench/modebounce.ps1)) re-runs mode selection. Block 9 register `0x20`
+  survived the switch. A return to the original counter reading cannot verify every register.
 - One cheap FT232RL adapter overheated and died mid-session. Its replacement worked fine. The board was unharmed,
   since only TX/RX/GND were ever connected.

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boost · Column test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111416;color:#eef1f1;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,94%);margin:clamp(16px,5vh,72px) auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,output,button{font:600 13px/1.4 ui-monospace,Consolas,monospace}
+small{color:#8dd8cb;letter-spacing:.13em}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.03em;margin:10px 0}
+p,footer{color:#bbc6c8;margin:12px 0 20px}
+button{color:inherit;background:#1a2024;border:1px solid #3c484f;border-radius:6px;padding:9px 13px;cursor:pointer}
+button:hover{border-color:#8dd8cb} button[aria-pressed=true]{color:#12211f;background:#8dd8cb}
+output{color:#ffcb87}output.ready{color:#8dd8cb}
+#pairs,#options{display:flex;gap:6px;flex-wrap:wrap}
+figure{margin:20px 0;padding:24px 0;background:#080a0b;border-block:1px solid #30383c;text-align:center}
+canvas{display:block;margin:auto;image-rendering:pixelated}
+figcaption{font-size:14px;color:#c0cccd;margin:18px 12px 0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+section p{margin:6px 0}footer{margin-top:24px;font-size:14px}
+@media(max-width:640px){section{grid-template-columns:1fr;gap:12px}}
+</style>
+<main>
+<header>
+  <div><small>XG32UCWMG &nbsp; / &nbsp; BOOST</small><h1>Column test</h1></div>
+  <button id="full">Full screen</button>
+</header>
+<p>Set the input to 1920 × 1080 at 480 Hz. Check the signal in the monitor menu.
+Use a macro camera to inspect the centre of the target. Lock focus and exposure.</p>
+<nav>
+  <div id="pairs" aria-label="Input levels"></div>
+  <div id="options">
+    <button id="macro" aria-pressed="false">Close-up</button>
+    <button id="red" aria-pressed="false">Red only</button>
+  </div>
+</nav>
+<output id="status"></output>
+<figure>
+  <canvas id="target" aria-label="Repeating calibration strips and vertical test lines"></canvas>
+  <figcaption id="levels"></figcaption>
+</figure>
+<section>
+  <div><strong>Find the reference strips</strong>
+    <p id="guide">Each tile starts with four flat strips from dark to light. Below them are alternating columns,
+    single bright lines and single dark lines. Compare the centres of lit subpixels with the strips above.</p>
+  </div>
+  <div><strong>Count the columns</strong>
+    <p>Exact doubling gives two equal columns at the input level per single line. Look for dim neighbours,
+    unequal pairs or halos. The two middle strips show the quarter and three-quarter levels of a linear blend.</p>
+  </div>
+</section>
+<footer>Keys 1–5 change levels. R toggles red. C toggles close-up.</footer>
+</main>
+<script>
+const pairs = [[100,156],[60,196],[40,216],[120,136],[0,255]];
+const el = id => document.getElementById(id);
+let selected = 0, red = false, macro = false;
+const guide = el('guide').textContent;
+function draw() {
+  const scale = window.devicePixelRatio || 1;
+  const w = Math.round(innerWidth * scale), h = Math.round(innerHeight * scale);
+  const c = el('target');
+  // One backing-store pixel per desktop pixel. No scaled source bitmap.
+  c.width = 16 * Math.max(1, Math.floor(Math.min(768, (c.parentElement.clientWidth-16)*scale)/16));
+  const rows = macro ? 5 : 24;
+  c.height = rows * Math.max(2, Math.floor(Math.min(288, h * 0.32)/rows));
+  c.style.width = (c.width/scale) + 'px';
+  c.style.height = (c.height/scale) + 'px';
+  const ctx = c.getContext('2d', {alpha:false});
+  const [a,b] = pairs[selected];
+  const refs = [a, Math.round((3*a+b)/4), Math.round((a+3*b)/4), b];
+  const img = ctx.createImageData(c.width, c.height);
+  let i = 0;
+  for (let y=0;y<c.height;y++) {
+    const row = y % rows;
+    for (let x=0;x<c.width;x++) {
+      const line = x % 8 === 3;
+      const v = macro ? (row < 4 ? refs[row] : (x%4===1 ? b : a)) :
+                row < 12 ? refs[Math.floor(row/3)] :
+                row < 16 ? (x%2 ? b : a) :
+                row < 20 ? (line ? b : a) : (line ? a : b);
+      img.data[i++] = v;
+      img.data[i++] = red ? 0 : v;
+      img.data[i++] = red ? 0 : v;
+      img.data[i++] = 255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  el('levels').textContent = 'Reference strips from top to bottom   ·   ' + refs.join('   /   ');
+  [...el('pairs').children].forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===selected)));
+  el('red').setAttribute('aria-pressed',String(red));
+  el('macro').setAttribute('aria-pressed',String(macro));
+  el('guide').textContent = macro ?
+    'Each tile covers 8 × 10 physical pixels at 2× scale. Four flat rows go from dark to light. The fifth row has one bright pixel per four input columns. Compare its footprint with the strips above.' : guide;
+  const rect = c.getBoundingClientRect();
+  const accurate = Math.abs(rect.width * scale - c.width) < 0.1 &&
+                   Math.abs(rect.height * scale - c.height) < 0.1;
+  const ok = w===1920 && h===1080 && accurate && !document.hidden &&
+             (!window.visualViewport || visualViewport.scale===1);
+  el('status').className = ok ? 'ready' : '';
+  el('status').textContent = w+' × '+h+' viewport  ·  '+
+    (ok ? 'Check 480 Hz on the monitor' : 'Preview only. Use full screen at 1080p.');
+}
+pairs.forEach(([a,b],n)=>{
+  const button = document.createElement('button');
+  button.textContent = a+' / '+b;
+  button.onclick = ()=>{selected=n; draw()};
+  el('pairs').append(button);
+});
+el('red').onclick = ()=>{red=!red; draw()};
+el('macro').onclick = ()=>{macro=!macro; draw()};
+el('full').onclick = async ()=>{
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+};
+document.addEventListener('fullscreenchange',()=>{
+  el('full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  draw();
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (/^[1-5]$/.test(e.key)) el('pairs').children[Number(e.key)-1].click();
+  if (e.key.toLowerCase()==='r') el('red').click();
+  if (e.key.toLowerCase()==='c') el('macro').click();
+});
+addEventListener('resize',draw);
+document.addEventListener('visibilitychange',draw);
+window.visualViewport?.addEventListener('resize',draw);
+draw();
+</script>
+</html>

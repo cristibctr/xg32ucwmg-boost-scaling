@@ -30,8 +30,8 @@ Macro photos of the subpixels (red channel):
 |---|---|---|
 | ![4K](../photos/4k-reference.jpg) | ![Boost](../photos/1080p-boost.jpg) | ![Boost repeat](../photos/repeat-reported-as-boost.jpg) |
 
-The photos can't give exact weights because of clipping and camera processing. The live electrical measurements in
-[05](05-experiments.md) later pinned the kernel down to exactly `[¼ ¾ ¾ ¼]`, i.e. bilinear interpolation.
+Clipping and camera processing prevent an exact measurement of the weights. The live counter also
+combines many pixels into one reading. See the [optical test](11-boost-audit.md).
 
 Desktop text and pixel-art games at 1080p/480 Hz therefore look slightly soft, like a 1080p image upscaled by a
 video player rather than shown on a native 1080p panel.
@@ -59,5 +59,6 @@ video player rather than shown on a native 1080p panel.
 3. **Live experiments (6–7 Dec).**
    - Found register `0x20` (an enhancement/sharpening control that can make hard edges crisp).
    - Built a fully automated blind measurement bench.
-   - Swept every scaler register.
-   - Characterised the exact kernel and proved it can't be switched to nearest-neighbour.
+   - Swept individual register bits and compared the two line orientations.
+4. **Offline review.** Replayed the stock writes and identified gaps in the sweep.
+   See the [new findings](11-boost-audit.md).

@@ -49,7 +49,8 @@ data, held = {}, {}
 try:
     for a, b in PAIRS:
         for o in ("v", "h"):
-            patctl.show(o, a, b)
+            if not patctl.show(o, a, b):
+                raise RuntimeError(f"Pattern not acknowledged: {o} {a}/{b}")
             for v in VALUES:
                 wr(ADDR, v); time.sleep(0.12)
                 got = rd(ADDR)
@@ -69,12 +70,12 @@ for v in VALUES:
     parts, score, ok = [], 0.0, True
     for a, b in PAIRS:
         V, H = data.get(("v", a, b, v)), data.get(("h", a, b, v))
-        if not V or not H or not ref[(a, b)]: ok = False; break
+        if V is None or not H or not ref[(a, b)]: ok = False; break
         score += abs(V / H - 1) + abs(H / ref[(a, b)] - 1)
         parts.append(f"{a}/{b}: V/H {V/H:.3f} H {H/ref[(a, b)]:.3f}")
     if ok: rows.append((score, v, parts))
 rows.sort()
-out = [f"\nTOP values for reg 0x{REG:02X} (score 0 = perfect NN; start 0x{start:02X}):"]
+out = [f"\nTOP values for reg 0x{REG:02X} (score 0 = matching counters; start 0x{start:02X}):"]
 for sc, v, parts in rows[:25]:
     out.append(f"  0x{v:02X}  score {sc:.3f}   " + "   ".join(parts))
 st0 = [r for r in rows if r[1] == start]

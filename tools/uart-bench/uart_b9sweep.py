@@ -71,7 +71,7 @@ try:
         got = rd(addr)
         if got != new:
             wr(addr, orig); cur = None
-            logp(f"T{n:3d} reg 0x{reg:02X} bit{bit}: {orig:02X}->{new:02X} NOT HELD (read {got}) -- enforced, skipped")
+            logp(f"T{n:3d} reg 0x{reg:02X} bit{bit}: {orig:02X}->{new:02X} NOT HELD (read {got}) -- skipped")
             continue
         say(f"Test {n}")
         logp(f"T{n:3d} reg 0x{reg:02X} bit{bit}: {orig:02X}->{new:02X} HELD -- LOOK NOW")
