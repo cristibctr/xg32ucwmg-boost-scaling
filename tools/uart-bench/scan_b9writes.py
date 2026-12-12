@@ -8,11 +8,7 @@ import sys
 if os.environ.get("PYLIBS"):
     sys.path.insert(0, os.environ["PYLIBS"])
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "firmware"))
-from capstone import Cs, CS_ARCH_SPARC, CS_MODE_BIG_ENDIAN
 from replay_banks import load_build
-
-md = Cs(CS_ARCH_SPARC, CS_MODE_BIG_ENDIAN)
-md.skipdata = True
 
 
 def arguments(data, site):
@@ -67,6 +63,9 @@ def runtime():
 
 
 def show(data, site):
+    from capstone import Cs, CS_ARCH_SPARC, CS_MODE_BIG_ENDIAN
+    md = Cs(CS_ARCH_SPARC, CS_MODE_BIG_ENDIAN)
+    md.skipdata = True
     start = max(0, site - 40)
     for i in md.disasm(data[start:site + 12], start):
         print(f"  {'>>' if i.address == site else '  '} {i.address:06x} {i.mnemonic} {i.op_str}")

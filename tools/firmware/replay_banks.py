@@ -18,7 +18,7 @@ BLOCK9 = 0xCF01F400
 RETURN = 0x100
 
 
-def execute(program, start, args=(), stop=RETURN):
+def execute(program, start, args=(), stop=RETURN, *, memory=(), local_regs=()):
     from unicorn import (Uc, UC_ARCH_SPARC, UC_HOOK_CODE, UC_HOOK_MEM_WRITE,
                          UC_MODE_BIG_ENDIAN, UC_MODE_SPARC32, sparc_const as reg)
 
@@ -26,11 +26,15 @@ def execute(program, start, args=(), stop=RETURN):
     cpu.mem_map(0, (len(program) + 4095) & ~4095)
     cpu.mem_write(0, program)
     cpu.mem_map(DISPLAY, 0x20000)
-    cpu.mem_map(0xA8030000, 0x10000)
+    cpu.mem_map(0xA8020000, 0x20000)
     cpu.reg_write(reg.UC_SPARC_REG_SP, 0xA803F800)
     cpu.reg_write(reg.UC_SPARC_REG_O7, RETURN - 8)
     for n, value in enumerate(args):
         cpu.reg_write(getattr(reg, f"UC_SPARC_REG_O{n}"), value)
+    for addr, payload in memory:
+        cpu.mem_write(addr, payload)
+    for n, value in local_regs:
+        cpu.reg_write(getattr(reg, f"UC_SPARC_REG_L{n}"), value)
 
     writes = []
     def record(uc, kind, addr, size, value, data):
@@ -38,28 +42,35 @@ def execute(program, start, args=(), stop=RETURN):
             raise RuntimeError(f"Unexpected store width at {addr:#x}")
         writes.append((addr, value))
 
-    # Unicorn SPARC can lose the return delay slot. Run it explicitly before
-    # switching to the return address. All other instructions run unchanged.
-    returns = []
-    def check_return(uc, pc, size, data):
+    # Unicorn SPARC can lose the delay slot of a JMPL. Capture the target
+    # before the slot changes the register window, then execute the slot.
+    jumps = []
+    def check_jump(uc, pc, size, data):
         word = struct.unpack_from(">I", program, pc)[0]
         if word in (0x81C7E008, 0x81C3E008):  # ret, retl
             link = reg.UC_SPARC_REG_I7 if word == 0x81C7E008 else reg.UC_SPARC_REG_O7
-            returns.append((pc + 4, uc.reg_read(link) + 8))
-            uc.emu_stop()
+            target = uc.reg_read(link) + 8
+        elif word & 0xFFF83FFF == 0x81C00000:  # jmp %reg (switch table)
+            src = (word >> 14) & 31
+            name = f"UC_SPARC_REG_{'GOLI'[src // 8]}{src % 8}"
+            target = uc.reg_read(getattr(reg, name))
+        else:
+            return
+        jumps.append((pc + 4, target))
+        uc.emu_stop()
 
     cpu.hook_add(UC_HOOK_MEM_WRITE, record, begin=DISPLAY, end=DISPLAY + 0x1FFFF)
-    cpu.hook_add(UC_HOOK_CODE, check_return)
+    cpu.hook_add(UC_HOOK_CODE, check_jump)
     pc = start
-    for _ in range(8):
+    for _ in range(64):
         if pc == stop:
             return writes
         cpu.emu_start(pc, stop, count=1000)
-        if not returns:
+        if not jumps:
             if cpu.reg_read(reg.UC_SPARC_REG_PC) == stop:
                 return writes
             break
-        slot, pc = returns.pop()
+        slot, pc = jumps.pop()
         cpu.emu_start(slot, slot + 4, count=1)
     raise RuntimeError(f"Unexpected stop in routine at {start:#x}")
 

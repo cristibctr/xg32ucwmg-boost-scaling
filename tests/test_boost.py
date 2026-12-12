@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "firmware"))
 import audit_boost as audit
+import compare_scalers
 from nvtsc_img import MAGIC, MAGIC_103, NvtscImage
 
 
@@ -45,6 +46,35 @@ class Evidence(unittest.TestCase):
         for magic in (MAGIC, MAGIC_103):
             with self.assertRaisesRegex(ValueError, "chunks"):
                 NvtscImage(magic + bytes(16))
+        with self.assertRaisesRegex(ValueError, "Unknown stock container"):
+            compare_scalers.load(MAGIC + bytes(16))
+
+    def test_paired_trials(self):
+        soft = audit.read("b9soft_log.txt")
+        tail = soft.split("===== soft sweep 2026-12-07 00:52:56 ")[1].split("===== soft sweep")[0]
+        masks, high = audit.paired_trials(tail)
+        self.assertEqual(bytes(masks[r] for r in range(0xF0, 0xFC)),
+                         bytes.fromhex("01 FF 00 FF 00 FF 00 FF 00 FF 00 0F"))
+        self.assertEqual((len(high), min(high), max(high)), (36, 183.9, 185.1))
+        results = audit.comparison(audit.read("cmp_log.txt"), "2026-12-07 00:58:50")
+        off, on = zip(*audit.f0_effect(results).values())
+        self.assertEqual([round(sum(v) / len(v), 3) for v in (off, on)], [68.296, 0.692])
+        self.assertEqual([round(v, 3) for v in audit.f0_effect(results)["40/216"]], [107.992, 0.456])
+
+    def test_sharpness_captures(self):
+        for name, gain in (("sharp0", 0xDF), ("boost", 0x80), ("sharp100", 0xCF)):
+            banks = audit.sharpness_snapshot(name)
+            for bank in (0x2600, 0x2700, 0x2800, 0x2900, 0x2A00, 0x5D00, 0x2400, 0x7F00):
+                self.assertEqual(banks[bank][0x20], gain)
+            self.assertEqual(banks[0x7D00][0x20], 0x82)
+            self.assertTrue(all(banks[0x7D00][r] == 0 for r in range(0xF0, 0xFC)))
+
+    def test_8051_branches(self):
+        # Synthetic ADD/JZ, ADD/JNZ + LJMP, DEC/JZ and final LJMP.
+        data = bytes.fromhex("24 60 60 02 24 FD 70 03 02 01 00 14 60 02 02 02 00")
+        self.assertEqual(compare_scalers.branch_keys(data, 0), bytes.fromhex("A0 A3 A4"))
+        with self.assertRaisesRegex(ValueError, "Unknown comparison"):
+            compare_scalers.branch_keys(b"\x24\x10\x00", 0)
 
     def test_phase_aware_inverse(self):
         # Exhaustive 8-bit inputs. Keep the four-times-scaled output exact.

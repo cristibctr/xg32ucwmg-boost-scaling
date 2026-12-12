@@ -20,6 +20,8 @@ The [firmware replay and log review](docs/11-boost-audit.md) correct two earlier
 - On five extra gray pairs, register `0x20 = 0x69` gave a mean vertical/horizontal counter mismatch of
   **5.95%**, compared with **43.90%** for the previous black/white candidate `0x82`. The counter cannot
   measure individual columns. Neither setting is a verified fix.
+- With `F0=01`, the counter response to changing `20` from `80` to `82` fell by about 99%.
+  The [four-image comparison](docs/12-f0-and-access.md) found no verified USB or DDC/CI route to block 9.
 
 [Download or open the local column test](tools/column-test.html) to check the panel with a macro camera.
 It needs no serial connection. For offline analysis run `python tools/audit_boost.py`.
@@ -39,6 +41,7 @@ It needs no serial connection. For offline analysis run `python tools/audit_boos
 | [09 – Other monitors](docs/09-other-monitors.md) | Same-panel monitors and the wider picture |
 | [10 – Tools and reproduction](docs/10-tools.md) | How to run the scripts in `tools/` |
 | [11 – Firmware replay and log review](docs/11-boost-audit.md) | Corrected bank selection, delayed writes and optical test candidates |
+| [12 – F0 and external access](docs/12-f0-and-access.md) | Paired fields, four stock firmware images, VividPixel and USB command handling |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout

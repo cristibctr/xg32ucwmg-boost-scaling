@@ -90,6 +90,42 @@ def codes(items):
     return " ".join(f"{r:02X}" for r in sorted(items))
 
 
+def f0_effect(results):
+    """Absolute change in V when 20 switches from 80 to 82, in millions."""
+    pairs = (*TRAIN, "40/216", "0/255")
+    # H is zero for black/white. Use the raw counter and keep the two
+    # orientations separate.
+    return {p: tuple(abs(results["20=82" + suffix, p, "v"] -
+                         results["20=80" + suffix, p, "v"]) / 1e6
+                     for suffix in ("", ",F0=01")) for p in pairs}
+
+
+def sharpness_snapshot(name):
+    """Read the three captured states independently of the emulator."""
+    text = (LOGS.parent / "register-dumps" / f"banks_{name}.txt").read_text(encoding="utf-8")
+    banks = {}
+    for section in text.split("== bank 0x")[1:]:
+        bank = int(section.split()[0], 16)
+        pairs = re.findall(r"\b([0-9A-F]{2}):([0-9A-F]{2})\b", section)
+        data = {int(r, 16): int(v, 16) for r, v in pairs}
+        if bank in banks or len(data) != 256 or len(pairs) != 256:
+            raise ValueError(f"Bad bank {bank:04X} in {name}")
+        banks[bank] = data
+    return banks
+
+
+def paired_trials(run):
+    """Recover immediate hold masks and high-byte readings from one sweep."""
+    masks = {}
+    for r, b, _, _, status in BIT.findall(run):
+        reg = int(r, 16)
+        if 0xF0 <= reg <= 0xFB:
+            masks[reg] = masks.get(reg, 0) | ((status == "held") << int(b))
+    high = [float(v) for v in re.findall(
+        r"^T\s*\d+ reg 0xF[3579B] b\d ..->..  held  metric=\s*([\d.]+)M", run, re.M)]
+    return masks, high
+
+
 def main():
     raw = read("b9soft_log.txt")
     complete, held, late = sweep(raw)
@@ -115,6 +151,18 @@ def main():
     f0 = comparison(cmp, "2026-12-07 00:58:50")
     v, h = (f0["20=82,F0=01", "120/136", o] / 1e6 for o in "vh")
     print(f"F0=01 V,H (millions) before F2 sweep: {first[1]}, {first[2]}. After: {v:.1f}, {h:.1f}.")
+    masks, high = paired_trials(tail)
+    print("Hold masks F0..FB:", bytes(masks[r] for r in range(0xF0, 0xFC)).hex(" ").upper())
+    print(f"High bytes F3..FB, {len(high)} readings, V {min(high):.1f}..{max(high):.1f} M")
+    effect = f0_effect(f0)
+    print("Absolute change in V for 20=80 vs 82 (M), F0=00 and F0=01")
+    for pair, (off, on) in effect.items():
+        print(f"  {pair:>7} {off:7.3f} {on:7.3f}")
+    a, b = map(mean, zip(*effect.values()))
+    print(f"  mean    {a:7.3f} {b:7.3f}  reduction {1 - b/a:.2%}")
+    for name in ("sharp0", "boost", "sharp100"):
+        banks = sharpness_snapshot(name)
+        print(f"  {name} bank:20h", " ".join(f"{k:04X}:{v[0x20]:02X}" for k, v in banks.items()))
 
     table = values(read("val20_log.txt"))
     print(f"0x20 sweep: {len(table)} readings including {sum(x == 0 for x in table.values())} zeros.")
