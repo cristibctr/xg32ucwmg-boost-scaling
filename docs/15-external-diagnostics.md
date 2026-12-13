@@ -74,6 +74,6 @@ A suggested question follows.
 > monitor? Can you confirm the functions of bit 0 at offset F0 and the five possible
 > register pairs at F2 through FB, or identify a horizontal pixel duplication setting?
 
-If no external method is available, a new causal test requires register control.
-Start with [F0 alone](12-f0-and-access.md#next-measurement). The saved measurements
-cannot separate the five pairs.
+Later tests used the UART connection to [separate the five pairs](16-boost-position.md)
+and [identify the pixel copy control](17-boost-copy.md). The firmware work
+also checked the limits of [external USB recovery](19-usb-recovery.md).

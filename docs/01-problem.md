@@ -65,3 +65,7 @@ video player rather than shown on a native 1080p panel.
 5. **13 December.** Measured the [two horizontal sections](16-boost-position.md).
    With the usual mapping, [block 9 register 24](17-boost-copy.md) gave the expected
    edge counts for 2× column copying at 480 Hz.
+6. **Firmware and recovery checks.** We built [MCM103 and MCM105 candidates](18-boost-firmware.md)
+   for offline tests. On the assembled MCM103 monitor, we reached the normal
+   [USB update screen with no video input](19-usb-recovery.md). We used no
+   update file. Recovery from a failed boot is still unverified.

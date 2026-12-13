@@ -89,6 +89,7 @@ Config syntax for `uart_cmp.py`:
 | `tools/f0_limits.py` | Test whether any sharpness value reproduces the six F0 readings and reconstruct the order of pending writes |
 | `tools/firmware/nvtsc_img.py` | Parse and serialize `NVTSC_IMG` and recompute chunk sums. The reconstructed `flash-image` lacks device data. It cannot replace a U8 backup. |
 | `tools/firmware/boost_firmware.py` | Build and verify the [offline candidate](18-boost-firmware.md). Checks the stock hash, both checksum types, allowed edits and final hashes. |
+| `tools/firmware/package_candidates.py` | Reproduce the [prerelease archives](18-boost-firmware.md#experimental-prerelease) from two original ASUS ZIP files. |
 | `tools/firmware/verify_boost_firmware.py` | Compare original and modified SPARC code across modes, channels and control values. |
 | `tools/firmware/replay_leon2.py` | Compare eleven banks in QEMU with the original clock and logging functions. |
 | `tools/firmware/replay_display.py` | Check MCM103 receiver, aspect, capture, scaler and output stages against the saved cases and non-Boost controls. |

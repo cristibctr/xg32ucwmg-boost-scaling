@@ -10,6 +10,13 @@ source columns in the measured half. Six gray and color boundaries changed at th
 same sample position. The counters cover the left half of the image. We have no macro
 photo of the new setting or direct measurement of the panel drive.
 
+> [!WARNING]
+> The [v0.1.0-alpha.1 prerelease](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1)
+> contains complete modified XG32UCWMG scaler images for offline study.
+> **Do not flash them.** Only the live UART setting has been tested on hardware.
+> A failed boot may require board repair. See [builds and hashes](docs/18-boost-firmware.md#experimental-prerelease)
+> and [what ASUS documents](docs/19-usb-recovery.md#what-asus-documents).
+
 ## Use the setting
 
 These Windows controls require the connected **J29 UART** on COM4, the tested FTDI
@@ -85,7 +92,7 @@ tools/audit_boost.py  offline analysis of the original captures
 tools/boost_position.py  offline comparison of the position model with 137 edge measurements
 tools/column-test.html   optical test with local reference levels
 tools/uart-bench/     UART console scripts, pattern server, test pages, Windows helpers
-tools/firmware/       NVTSC_IMG container parser/extractor + disassembly exporter (no firmware included)
+tools/firmware/       firmware builder, verifier, replays, packaging and disassembly tools
 tools/ghidra/         Ghidra memory map, seeds, function names, headless runner + how to reproduce
 data/register-dumps/  live register dumps (4K vs Boost, all scaler banks, OSD sharpness variants)
 data/sweeps/          bit-sweep and value-search outputs
@@ -94,13 +101,14 @@ photos/               macro photos of the panel subpixels (4K reference vs Boost
 photos/teardown/      main board and internals (labels blurred), annotated J29 UART pinout
 ```
 
-**Not included:** ASUS firmware images and update packages (download them from ASUS), datasheets, and third-party
-decompilations. The firmware disassembly and the Ghidra project can be regenerated from the official package. See
-[tools/ghidra/README.md](tools/ghidra/README.md).
+The Git tree contains source, tests and measurements. The modified images are
+separate prerelease assets. The original ASUS packages, datasheets and third-party
+decompilations are excluded. To regenerate the firmware disassembly and the
+Ghidra project, see [tools/ghidra/README.md](tools/ghidra/README.md).
 
 ## Disclaimer
 
-- Opening the monitor voids its warranty and exposes you to mains-powered circuitry.
+- [ASUS warns against opening the monitor](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/XG32UCWMG_English.pdf#page=6) due to shock risk.
 - Writing to scaler registers can produce a garbled or blank picture until the next mode change or power cycle.
 - Some register areas on this chip likely feed OLED brightness or burn-in protection, and were deliberately left alone.
 - Nothing here was flashed to the monitor.

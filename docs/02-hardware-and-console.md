@@ -1,6 +1,7 @@
 # 02 – Hardware access and the UART debug console
 
-> ⚠️ Opening the monitor voids the warranty and exposes mains-powered parts. Only connect **GND, TX and RX** at
+> ⚠️ [ASUS warns against opening the monitor](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/XG32UCWMG_English.pdf#page=6)
+> due to shock risk. The bench setup used **GND, TX and RX** at
 > **3.3 V logic**. Never connect the adapter's VCC/5 V pin to the board.
 
 ## The main board

@@ -5,7 +5,9 @@ All static work used the official ASUS packages:
 - **MCM105.** SHA-256 `5e413af3c4b1238f7317db6924b830a923e2ad3264c3cc9f645db24f61af31b0`, matching ASUS's published
   value.
 
-Disassembly used capstone (SPARC big-endian) and Ghidra. No firmware is included in this repository.
+Disassembly used Capstone (SPARC big-endian) and Ghidra. The original packages
+are excluded from Git. The [modified test builds](18-boost-firmware.md#experimental-prerelease)
+are available separately as prerelease assets.
 
 ## Package and container
 

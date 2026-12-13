@@ -3,12 +3,52 @@
 **Offline only. No custom firmware was installed.** The live fix uses
 [one register](17-boost-copy.md). It survived mode changes. Its state after
 power loss is unknown. The candidate would apply the setting during mode
-selection with no serial cable. It has never started on a monitor.
+selection with no serial cable. It has never been tested on hardware.
 
 The external USB port supports the normal [ASUS update process](https://www.asus.com/support/faq/1041883/).
 We reached the [update screen without a video signal](19-usb-recovery.md)
 with the case closed. A USB update file does not contain a full backup of
 this unit. The tests below cannot support a 95% success estimate.
+
+## Experimental prerelease
+
+> [!WARNING]
+> [v0.1.0-alpha.1](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1)
+> is for offline analysis only. **Do not flash these images.** No modified
+> build has run on a monitor. A failure could prevent the monitor from
+> starting. [Recovery after a failed boot](19-usb-recovery.md) is unverified.
+> These are for the XG32UCWMG only. The XG32UCWG is a different model.
+
+Each ZIP contains a complete modified scaler update container, a warning
+and the SHA-256 of the extracted `.candidate` file. The file extension
+keeps it separate from update media. There is no installer or backup of
+unit-specific data. The version identifies the original ASUS build.
+
+| Base | Candidate size in bytes | SHA-256 of the extracted candidate |
+|---|---:|---|
+| MCM103 | 3,324,800 | `6928011f175d6a52ef2bb89405850a0226f67a451ab93da9e3e095f684d370b1` |
+| MCM105 | 3,349,376 | `305876af1b9815c04b386127b68936969aa54a590ff248612c3e5cd40a3c5057` |
+
+The separate `SHA256SUMS.txt` asset covers both ZIP files. Verify a download
+locally with `Get-FileHash -Algorithm SHA256`. The following example compares
+the extracted MCM103 candidate to the original USB file. Set `$stock` to
+the path of `USBFlashDriveUpdate/XG32UCWMG.bin` from the matching ASUS ZIP.
+Run from the repository root with the extracted candidate in that directory.
+
+```powershell
+python -I tools/firmware/boost_firmware.py $stock --verify XG32UCWMG-MCM103-copy.candidate
+```
+
+To reproduce both archives, download the original [MCM103](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/ASUS_XG32UCWMG_MCM103.zip)
+and [MCM105](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/ASUS_XG32UCWMG_MCM105.zip)
+packages from ASUS. From a checkout of `v0.1.0-alpha.1`, use Python 3.12 with
+the two ZIP files in the current folder. The [packager](../tools/firmware/package_candidates.py)
+checks both [archive hashes](07-firmware-analysis.md), reads only the scaler
+files and creates a new local directory. It uses no third-party packages.
+
+```powershell
+python -I tools/firmware/package_candidates.py ASUS_XG32UCWMG_MCM103.zip ASUS_XG32UCWMG_MCM105.zip research-output
+```
 
 ## What changes
 

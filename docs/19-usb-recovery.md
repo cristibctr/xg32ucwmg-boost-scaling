@@ -102,14 +102,38 @@ Only `D0` reached the programming call after a simulated acknowledgement.
 The test did not run a PC updater or transfer a file. This branch also needs
 a working main program.
 
+## What ASUS documents
+
+**We found no public ASUS emergency restore procedure for this model.**
+We checked the XG32UCWMG support material on 13 December 2026. A service
+procedure outside the public documents could exist.
+
+| Condition | ASUS guidance | Limit |
+|---|---|---|
+| An update failed or power was lost during an update | The [firmware FAQ, question 2](https://www.asus.com/us/support/faq/1041883/) suggests another attempt using the normal method, then support. | There is no separate startup sequence in this guidance. |
+| OneKey reported failure or could not detect the monitor | The OneKey guide on page 3 says to close the tool, disconnect and restore AC power to the monitor, then reopen the tool. | This is a retry after failure. Never interrupt an update in progress. |
+| The normal USB flash drive method is available | The model guide specifies a working HDMI or DisplayPort source, the menu, USB-A port 9 and the [Down and Close shortcut](https://rog-forum.asus.com/t5/gaming-monitors/looking-for-xg32ucwmg-mcm101-factory-hardware-reset-firmware/m-p/1158865). | Our no-video test only reached the screen with empty ports. |
+| No picture and no power light | The [no-display guide](https://rog.asus.com/support/faq/1012723/) lists power, cable and source checks, then service if the fault remains. | This symptom alone cannot identify a firmware fault. |
+| No picture with the power LED flashing continuously twice per second, after checking the PC and cables | The [XG32UCWMG manual, section 3.6, printed page 3-18](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/XG32UCWMG_English.pdf#page=44) calls this **System Safe Mode**. ASUS specifies service inspection and log analysis. | This is a protection state. ASUS gives no user restore steps for it. We did not observe this pattern. |
+
+We compared both guides in the [MCM103 archive](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/ASUS_XG32UCWMG_MCM103.zip)
+and the [MCM105 package](https://www.asus.com/us/supportonly/xg32ucwmg/helpdesk_bios/).
+The corresponding PDFs are byte identical. The MCM105 notes mention a fix
+for the startup logo in Boost. A missing logo alone cannot prove that the
+main program failed. The [manual listing](https://www.asus.com/us/supportonly/xg32ucwmg/helpdesk_manual/)
+dates the English guide to 15 October 2026. Section 2.6 also explains why
+the power light can be dark in power saving mode.
+
 ## What would change the decision?
 
-[An ASUS forum moderator describes the normal button sequence](https://rog-forum.asus.com/t5/gaming-monitors/looking-for-xg32ucwmg-mcm101-factory-hardware-reset-firmware/m-p/1158865).
-[ASUS advises a retry or service after failure](https://www.asus.com/us/support/faq/1041883/).
-Neither source establishes recovery when the main program cannot run.
-The useful question for ASUS is **Can an XG32UCWMG load stock firmware or
-select the previous bank using only external controls if the main scaler
-program cannot start and there is no logo or menu?**
+A question for [ASUS technical support](https://www.asus.com/support/Product/ContactUs/Services/questionform/?lang=en-us) follows.
+
+> Does the XG32UCWMG have a recovery method that runs before the main scaler
+> firmware starts? Assume there is no picture, the on-screen menu does not
+> open and OneKey cannot detect the monitor. Can the owner restore the
+> original firmware or select the previous bank without opening the case?
+> If so, please provide the model-specific procedure and the indicator
+> that confirms recovery mode. If service is required, please confirm.
 
 A documented independent method and a verified restore on a matching spare
 would address recovery. They would not establish a numerical flash success
