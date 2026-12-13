@@ -46,7 +46,7 @@ initialization. An unplugged input does not guarantee that the task stays idle.
 |---|---|---|
 | [Unicorn SPARC](../tools/firmware/verify_boost_firmware.py) | 756 comparisons per release. Only the expected read, conditional write and log change. | Clock and log functions simulated. Tests all byte values, single upper bits, dimensions, eight channels and repeated modes. |
 | [QEMU LEON2](../tools/firmware/replay_leon2.py) | 884 comparisons per release, repeated with 16 and 8 register windows. Exactly 82 control changes per run. | Original clock and log functions. Eleven banks, stack and return checked after each call. RAM stands in for peripherals. |
-| [MCM103 display path](../data/logs/mcm103_modes_20261213.csv) | 35 modes with each initial value `00`, `02` and `06`. Seven enables, 28 restores, 70 unchanged. All 17,478 other writes matched. | Synthetic receiver and timings. Includes 24 output lock cases. No optical result. |
+| [MCM103 display path](../tools/firmware/replay_display.py) | 105 [recorded scenarios](../data/logs/mcm103_modes_20261213.csv) and 36 non-Boost controls. Seven enables, 40 restores and 94 unchanged. All 22,194 other writes matched. | Synthetic receiver and timings. Includes 24 output lock cases. No optical result. |
 | USB checksum | All eight predicted results matched. | Programmed data and cold boot remain untested. |
 
 Unicorn and QEMU share some emulator technology. These runs cover different
@@ -163,6 +163,9 @@ python tools/firmware/replay_standby.py $stock $emu
 
 Repeat with each supported release. For a saved local candidate, add
 `--verify path.candidate` to the builder or `--candidate path.candidate`
-to a replay. The 105 extended display traces came from the earlier local
-MCM103 aspect-window test setup. The table records the inputs and results.
-The separate replay commands above do not regenerate that table.
+to a replay. For MCM103, run `python tools/firmware/replay_display.py $stock`.
+This verifies the 105 saved cases from the earlier aspect-window traces. It
+also runs 36 cases with Boost off, including native 4K. In the simulated
+square pixel-by-pixel mode the firmware selects the 4K panel descriptor
+even with the Boost flag set. This test follows selected display stages.
+It skips the time between them.

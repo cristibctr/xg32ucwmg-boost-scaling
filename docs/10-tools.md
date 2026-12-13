@@ -91,6 +91,7 @@ Config syntax for `uart_cmp.py`:
 | `tools/firmware/boost_firmware.py` | Build and verify the [offline candidate](18-boost-firmware.md). Checks the stock hash, both checksum types, allowed edits and final hashes. |
 | `tools/firmware/verify_boost_firmware.py` | Compare original and modified SPARC code across modes, channels and control values. |
 | `tools/firmware/replay_leon2.py` | Compare eleven banks in QEMU with the original clock and logging functions. |
+| `tools/firmware/replay_display.py` | Check MCM103 receiver, aspect, capture, scaler and output stages against the saved cases and non-Boost controls. |
 | `tools/firmware/replay_update_sum.py` | Run the scaler checksum routine against stock, modified and damaged input. |
 | `tools/firmware/replay_standby.py` | Run the boot, standby and USB programs in emu8051, including file layouts and staging. |
 | `tools/firmware/check_usb_layout.py` | Read the hash and cluster map of a known candidate on Windows. Does not prepare media. |
