@@ -73,14 +73,17 @@ def definition(w, reg):
     return None, None
 
 
-def resolve(words, edges, site):
-    """Trace the low byte of %o1, including the CALL delay slot."""
+def resolve(words, edges, site, argument=1):
+    """Trace a register argument's low byte, including the CALL delay slot."""
+    if not 0 <= argument <= 5:
+        raise ValueError("Expected a SPARC register argument (0..5)")
+    dest = 8 + argument
     slot = words[site+1]
-    value, reg = definition(slot, 9)
+    value, reg = definition(slot, dest)
     if reg is None:
         return {value}
-    if restore(slot) and (slot >> 25) & 31 != 9:
-        reg += 16  # restored %o1 is the previous %i1
+    if restore(slot) and (slot >> 25) & 31 != dest:
+        reg += 16  # restored %oN is the previous %iN
     pending = [(site, reg)]
     seen = set()
     result = set()

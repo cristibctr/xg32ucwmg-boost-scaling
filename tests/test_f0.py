@@ -41,13 +41,21 @@ class CaptureTests(unittest.TestCase):
 class DirectCalls(unittest.TestCase):
     NOP = 0x01000000
 
-    def trace(self, instructions, delay=NOP):
+    def trace(self, instructions, delay=NOP, argument=1):
         pc = len(instructions)
         words = [*instructions, 0x40000000 | (0x100 - pc), delay]
         program = struct.pack(f">{len(words)}I", *words)
         code, incoming, calls = offsets.flow(program, {0x400: "w8"})
         self.assertEqual(calls, {pc: "w8"})
-        return offsets.resolve(code, incoming, pc)
+        return offsets.resolve(code, incoming, pc, argument)
+
+    def test_bus_arguments(self):
+        body = [self.NOP, self.NOP, 0x98102003]
+        self.assertEqual(self.trace(body, 0x901020AC, 0), {0xAC})
+        self.assertEqual(self.trace(body, 0x901020AC, 4), {3})
+        self.assertEqual(self.trace(body + [0xB8102002], 0x81E80000, 4), {2})
+        with self.assertRaises(ValueError):
+            self.trace(body, argument=6)
 
     def test_both_paths_and_slot(self):
         # be,a to CALL executes its slot only if taken. The other path
