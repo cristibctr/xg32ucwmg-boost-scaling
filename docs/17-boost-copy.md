@@ -182,3 +182,43 @@ ramp from 0 to 255 rounded down.
 The measurements are internal. No new macro photograph was available.
 An [optical check](../tools/column-test.html) can resolve individual physical
 columns, compare the two halves and check for dim neighbors.
+
+## Check after reassembly
+
+Open [Check pixel copying](../tools/pixel-check.html) on the monitor. Set
+1920 × 1080 at 480 Hz, select **Show full screen** and photograph one red
+line at a time. Include 12 to 30 physical columns. The page draws one input
+column per line. At 3840 × 2160 it draws two per line for comparison.
+Check the active signal in the monitor menu. The page knows the viewport
+size only. Press Esc to return. The target closes after 90 seconds.
+
+Load a close-up with **Choose photo**. Reduce exposure if the tool warns
+about clipping. Keep the camera parallel to the screen. Use the same
+exposure and focus for both modes. Photos stay local. A screenshot records
+the input before the scaler.
+
+The tool samples 160 rows and corrects small tilts. It finds two bright
+red peaks in `max(0, R − max(G, B))` and takes their separation as the
+pixel pitch. It averages the middle half of each of six column positions,
+subtracts the mean of the two outer positions and sets the mean of the
+bright pair to 100%. Negative values can occur near the background level.
+
+The following thresholds are heuristics. A two-column profile requires
+both neighbours within 6 percentage points of the background. The side
+light result requires at least 15% on one side and at least 6% on the other.
+Other results need another photo. More than 3.5% clipped red samples in
+one measurement area triggers a repeat request. The light levels depend
+on the camera, focus and exposure. They do not measure scaler coefficients.
+
+| Earlier photo | Left | Right | Exposure |
+|---|---:|---:|---|
+| [4K reference](../photos/4k-reference.jpg) | 1% | −1% | Clipped |
+| [Factory Boost](../photos/1080p-boost.jpg) | 54% | 26% | Clipped |
+| [Darker repeat](../photos/repeat-reported-as-boost.jpg) | 18% | 8% | No warning |
+
+These photos predate the fix. They check the analysis only. A matching
+pair after restart supports copying at the sampled positions. It cannot
+establish the register value or prove the setting survives every restart.
+
+Run `node tests/test_pixel_check.cjs` to check synthetic exposures, pitch,
+tilt, missing pairs and side light. No monitor connection is needed.

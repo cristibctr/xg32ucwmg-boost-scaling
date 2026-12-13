@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'">
+<title>XG32UCWMG · Check pixel copying</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f4f4f1;--quiet:#adb9be;--a:#9de2d1;--warn:#ffd191;--line:#354047}
+body{margin:0;background:#111517;color:var(--text);font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,91vw);margin:clamp(22px,6vh,78px) auto}
+header,footer,.actions,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,button,.pick,output,.stats{font:600 13px/1.45 ui-monospace,Consolas,monospace}
+small{color:var(--a);letter-spacing:.08em}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+header span,footer{font-size:13px;color:var(--quiet)}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-.04em;margin:28px 0 12px}
+h2{font-size:19px;letter-spacing:-.015em;margin:0 0 10px}
+p{margin:8px 0;color:var(--quiet);max-width:76ch}
+strong{color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:32px 0 18px}
+.item{border-top:1px solid var(--line);padding:20px 0 14px;display:flex;flex-direction:column}
+.actions{justify-content:flex-start;margin-top:auto;padding-top:16px}
+button,.pick{position:relative;background:#1a2226;color:var(--text);padding:11px 15px;border:1px solid #49565c;border-radius:6px;cursor:pointer}
+#show{color:#102426;background:var(--a);border-color:transparent}
+button:hover,.pick:hover{border-color:var(--a)}
+button:focus-visible,.pick:focus-within{outline:2px solid white;outline-offset:3px}
+input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#status,.warn{color:var(--warn)}
+#status.ready,.stats{color:var(--a)}
+#target{display:none}
+#target:fullscreen{display:block;width:100vw;height:100vh;image-rendering:pixelated;background:#101416;cursor:none}
+#result{border-top:1px solid var(--line);padding:22px 0}
+#report{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+#report[hidden]{display:none}
+figure{margin:0;min-width:0}
+#photo{display:block;max-height:300px;max-width:100%;margin:auto}
+#plot{width:100%;height:auto;display:block;margin:10px 0}
+figcaption{color:var(--quiet);font-size:13px;margin-top:8px}
+footer{padding-top:18px;border-top:1px solid var(--line);margin-top:16px}
+a{color:var(--a)}
+@media(max-width:700px){.grid,#report{grid-template-columns:1fr;gap:18px}.item{padding-bottom:0}main{margin-bottom:20px}}
+</style>
+<main>
+<header><small>XG32UCWMG &nbsp; / &nbsp; FRAME RATE BOOST</small><span>Local photo test &nbsp; · &nbsp; No UART required</span></header>
+<h1>Check pixel copying</h1>
+<p>One input column should light two panel columns. Use a close-up photo to check for dim red light on either side.</p>
+<div class="grid">
+  <section class="item">
+    <h2>1 &nbsp; Show a test line</h2>
+    <p>Set the monitor to <strong>1920 × 1080 at 480 Hz</strong>. Verify the input in the monitor menu. For a reference, use 3840 × 2160 at 240 Hz.</p>
+    <p>Use a macro camera. Centre one line and include 12 to 30 columns. Keep the red dots in focus. Reduce exposure if the centres turn white.</p>
+    <div class="actions"><button id="show">Show full screen</button><output id="status" aria-live="polite"></output></div>
+  </section>
+  <section class="item">
+    <h2>2 &nbsp; Check your photo</h2>
+    <p>Photograph each half separately. Load a JPEG or PNG of one line. The file stays in this browser.</p>
+    <p>Use the same focus and exposure for the 4K reference. A screenshot cannot show what the panel did.</p>
+    <div class="actions"><label class="pick">Choose photo<input id="file" type="file" accept="image/jpeg,image/png" aria-label="Choose a close-up"></label><button id="clear" hidden>Clear</button></div>
+  </section>
+</div>
+<section id="result" hidden aria-live="polite">
+  <h2 id="verdict"></h2>
+  <div id="report" hidden>
+    <figure><img id="photo" alt="Selected close-up of the panel"><figcaption id="name"></figcaption></figure>
+    <figure><div class="stats" id="stats"></div><canvas id="plot" width="840" height="340" role="img"></canvas>
+      <figcaption>Red signal above the background. The average of the two centre columns is 100%. These values depend on the camera.</figcaption>
+    </figure>
+  </div>
+  <p id="interpret"></p>
+  <p id="caution" class="warn"></p>
+</section>
+<footer><span>Press Esc or click to close the target. It closes after 90 seconds.</span><a href="column-test.html">Gray and colour test ↗</a></footer>
+</main>
+<canvas id="target" aria-label="One red test line on each half. Press Escape to return."></canvas>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const target = el('target')
+let timer, photoURL, generation = 0
+function size() {
+  const scale = devicePixelRatio || 1
+  const w = Math.round(innerWidth * scale), h = Math.round(innerHeight * scale)
+  const mode = w === 1920 && h === 1080 ? 1 : w === 3840 && h === 2160 ? 2 : 0
+  return {w, h, mode}
+}
+function drawTarget() {
+  const {w,h,mode} = size()
+  if (document.fullscreenElement !== target) return
+  const scale = devicePixelRatio || 1, r = target.getBoundingClientRect()
+  if (!mode || Math.abs(r.width*scale-w) > .1 || Math.abs(r.height*scale-h) > .1 ||
+      (window.visualViewport && visualViewport.scale !== 1)) {
+    el('status').className = ''
+    el('status').textContent = 'Use full-screen 1080p or 4K at 100% browser zoom.'
+    document.exitFullscreen().catch(() => {})
+    return
+  }
+  target.width = w
+  target.height = h
+  const c = target.getContext('2d',{alpha:false})
+  c.fillStyle = '#0b0d0f'
+  c.fillRect(0,0,w,h)
+  c.textAlign = 'center'
+  c.fillStyle = '#9de2d1'
+  c.font = '600 '+(20*mode)+'px system-ui'
+  c.fillText(mode === 1 ? '1080p  /  One input column' : '4K reference  /  Two input columns',w/2,h*.2)
+  c.font = (16*mode)+'px system-ui'
+  c.fillStyle = '#bcc7ca'
+  c.fillText('Photograph one red line at a time. Click or press Esc to close.',w/2,h*.82)
+  for (const x of [w/4,3*w/4]) {
+    c.fillStyle = 'rgb(48,0,0)'
+    c.fillRect(x-150*mode,h/2-195*mode,300*mode,390*mode)
+    c.fillStyle = 'rgb(188,0,0)'
+    c.fillRect(x,h/2-195*mode,mode,390*mode)
+  }
+  el('status').textContent = w+' × '+h+' target shown'
+  el('status').className = 'ready'
+}
+el('show').onclick = async () => {
+  try {
+    await target.requestFullscreen()
+  } catch {
+    el('status').textContent = 'Allow full screen in this browser.'
+  }
+}
+function closeTarget() {
+  if (document.fullscreenElement === target) document.exitFullscreen().catch(() => {})
+}
+target.onclick = closeTarget
+document.addEventListener('fullscreenchange', () => {
+  clearTimeout(timer)
+  if (document.fullscreenElement === target) {
+    requestAnimationFrame(drawTarget)
+    timer = setTimeout(closeTarget,90000)
+  }
+})
+addEventListener('resize',()=>requestAnimationFrame(drawTarget))
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) closeTarget() })
+// Measure only the excess red signal in the photograph. This is a relative
+// camera measurement. It does not give the monitor register or filter weights.
+function redProfile(data, width, height) {
+  function requireImage(ok, why) { if (!ok) throw Error(why) }
+  requireImage(width >= 240 && height >= 120, 'Use a larger close-up.')
+  const rows = 160
+  const extent = Math.floor(Math.min(height * .76, width * .8))
+  const red = new Uint8Array(width * rows)
+  const clip = new Uint8Array(width * rows)
+  const dy = new Int32Array(rows)
+  for (let t = 0; t < rows; t++) {
+    dy[t] = Math.floor(((t+.5)/rows-.5) * extent)
+    const row = (height >> 1) + dy[t]
+    for (let x = 0; x < width; x++) {
+      const i = 4 * (row * width + x)
+      const excess = data[i] - Math.max(data[i+1], data[i+2])
+      red[t*width+x] = Math.max(0, excess)
+      clip[t*width+x] = data[i] >= 250 && excess > 30
+    }
+  }
+
+  // Correct a small camera tilt. Select the slope with the sharpest peaks.
+  // Search a second time near the best coarse estimate.
+  const pad = Math.ceil(.081*extent) + 1
+  let best = -1, slope = 0, column
+  function trial(tilt) {
+    const p = new Float64Array(width)
+    for (let r = 0; r < rows; r++) {
+      const offset = r*width + Math.round(tilt*dy[r])
+      for (let x = pad; x < width-pad; x++) p[x] += red[offset+x]
+    }
+    let score = 0
+    for (let x = pad; x < width-pad; x++) score += p[x]*p[x]
+    if (score > best) { best = score; slope = tilt; column = p }
+  }
+  for (let k = -15; k <= 15; k++) trial(k/100)
+  const rough = slope
+  for (let k = -5; k <= 5; k++) trial(rough+k/1000)
+  requireImage(Math.abs(slope) < .15, 'Hold the camera parallel to the panel.')
+  const smooth = column.map((v,x) =>
+    (v*3 + (column[x-1] || 0)*2 + (column[x+1] || 0)*2 +
+     (column[x-2] || 0) + (column[x+2] || 0)) / (9*rows))
+  const peaks = []
+  for (let x = pad+2; x < width-pad-2; x++) {
+    if (smooth[x] > 6 && smooth[x] > smooth[x-1] && smooth[x] >= smooth[x+1]) peaks.push(x)
+  }
+  peaks.sort((a,b) => smooth[b]-smooth[a])
+  requireImage(peaks.length >= 2 && smooth[peaks[0]] > 24,
+    'Focus on one red line. The image must show separate red dots.')
+  const first = peaks[0]
+  function valley(a,b) {
+    let v = Infinity
+    for (let x = Math.min(a,b); x <= Math.max(a,b); x++) v = Math.min(v, smooth[x])
+    return v
+  }
+  const second = peaks.find(x => Math.abs(x-first) >= Math.max(9,width/100) &&
+    valley(first,x) < .4*smooth[x])
+  requireImage(second !== undefined && smooth[second] > .55*smooth[first],
+    'Two bright columns are not clear. Adjust the focus and exposure.')
+  const a = Math.min(first,second), b = Math.max(first,second), step = b-a
+  requireImage(a-2.27*step > pad && b+2.27*step < width-pad,
+    'Centre the pair. Include at least four more columns on each side.')
+  for (const x of peaks) {
+    if (smooth[x] < smooth[second]*.76) break
+    requireImage(Math.min(Math.abs(x-a), Math.abs(x-b)) < step*.42,
+      'Include only one line. Avoid reflections and other bright marks.')
+  }
+  const signal = [], clipped = []
+  for (let n = -2; n <= 3; n++) {
+    const centre = a + n*step, half = Math.floor(step*.25)
+    let sum = 0, saturated = 0
+    for (let i = 0; i < rows; i++) {
+      const offset = i*width + Math.round(dy[i]*slope)
+      for (let x = centre-half; x <= centre+half; x++) {
+        sum += red[offset+x]
+        saturated += clip[offset+x]
+      }
+    }
+    signal.push(sum / ((2*half+1)*rows))
+    clipped.push(saturated / ((2*half+1)*rows))
+  }
+  const base = (signal[0]+signal[5])/2
+  const high = (signal[2]+signal[3])/2 - base
+  requireImage(high > 12 && Math.abs(signal[0]-signal[5]) < high*.22,
+    'Use one line with a uniform background on both sides.')
+  requireImage(Math.abs(signal[2]-signal[3]) < high*.46,
+    'The two peaks differ too much. Check focus and framing.')
+  requireImage(smooth[Math.round((a+b)/2)] < Math.min(smooth[a],smooth[b])*.45,
+    'Refocus until you can see the gap between the two red columns.')
+  const pct = signal.map(v => Math.round(100*(v-base)/high) || 0)
+  const side = Math.max(pct[1],pct[4])
+  const clippedLight = Math.max(...clipped) > .035
+  const judgement = side >= 15 && Math.min(pct[1],pct[4]) >= 6 ? 'Side light detected' :
+      side <= 6 && Math.min(pct[1],pct[4]) >= -6 ? 'Two-column profile' : 'Uncertain side light'
+  return {a, b, step, slope, signal, pct, clippedLight, judgement}
+}
+
+function plot(values) {
+  const canvas = el('plot'), ctx = canvas.getContext('2d')
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  canvas.setAttribute('aria-label','Relative red signal from left to right, in percent. '+values.join(', '))
+  const labels = ['Base','Side','Centre','Centre','Side','Base']
+  ctx.textAlign = 'center'
+  ctx.font = '24px system-ui'
+  for (let k=0;k<6;k++) {
+    const x = 70 + 140*k, high = k===2 || k===3, side = k===1 || k===4
+    const v = values[k], height = Math.max(2,Math.min(v,135)*1.7)
+    ctx.fillStyle = high ? '#9de2d1' : side ? '#f59980' : '#84949b'
+    ctx.fillRect(x-48,278-height,96,height)
+    ctx.fillText(v+'%',x,264-height)
+    ctx.fillStyle = '#bac5cb'
+    ctx.fillText(labels[k],x,320)
+  }
+}
+function reset() {
+  generation++
+  if (photoURL) URL.revokeObjectURL(photoURL)
+  photoURL = undefined
+  el('photo').removeAttribute('src')
+  el('file').value = ''
+  el('result').hidden = el('report').hidden = el('clear').hidden = true
+  for (const id of ['verdict','name','stats','interpret','caution']) el(id).textContent = ''
+}
+el('clear').onclick = reset
+el('file').onchange = async () => {
+  const file = el('file').files[0]
+  if (!file) return
+  reset()
+  const current = generation
+  el('result').hidden = el('clear').hidden = false
+  el('verdict').textContent = 'Reading the photo…'
+  try {
+    if (!/^(image\/png|image\/jpeg)$/.test(file.type) || file.size > 32000000)
+      throw Error('Use a JPEG or PNG of up to 32 MB.')
+    const photo = el('photo')
+    photoURL = URL.createObjectURL(file)
+    photo.src = photoURL
+    await photo.decode()
+    if (generation !== current) return
+    const w=photo.naturalWidth,h=photo.naturalHeight
+    const scale=Math.min(1,1800/Math.max(w,h))
+    const c=document.createElement('canvas')
+    c.width=Math.round(w*scale)
+    c.height=Math.round(h*scale)
+    const ctx=c.getContext('2d',{alpha:false})
+    ctx.drawImage(photo,0,0,c.width,c.height)
+    const m=redProfile(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height)
+    el('name').textContent = file.name+'  ·  '+w+' × '+h
+    el('stats').textContent = 'Left '+m.pct[1]+'%  /  Right '+m.pct[4]+'%'
+    el('report').hidden = false
+    plot(m.pct)
+    el('verdict').textContent = m.clippedLight ? 'Reduce exposure and repeat' : m.judgement
+    const text = m.judgement === 'Side light detected' ?
+        'Both neighbours have extra red light. Check against the 4K reference to separate lens blur from panel scaling.' :
+      m.judgement === 'Two-column profile' ?
+        'The red pair has little light on either side. This agrees with copying at this position.' :
+        'The side readings do not separate the two cases. Repeat the photo with sharper focus.'
+    el('interpret').textContent = m.clippedLight ?
+      'Bright areas have lost detail. The graph shows the measured signal. Use a darker photo for a decision.' : text
+    el('caution').textContent = 'A photo cannot confirm a register value or exact scaling across the panel.'
+  } catch (error) {
+    if (generation !== current) return
+    el('verdict').textContent = 'No reliable reading'
+    el('interpret').textContent = error.name === 'Error' ? error.message : 'Use a clear JPEG or PNG photo of the panel.'
+  }
+}
+</script>
+</html>

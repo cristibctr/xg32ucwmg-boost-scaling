@@ -35,6 +35,10 @@ applies it in emulation and clears it when the image size changes. **No custom f
 been installed.** The final flash operation, a cold start and recovery still need hardware
 tests. Keep the candidate off update media.
 
+After a restart, open [Check pixel copying](tools/pixel-check.html) in a browser.
+Use a close-up photo to inspect each half of the panel. The page works offline.
+It does not change settings or read the register. See [the limits](docs/17-boost-copy.md#check-after-reassembly).
+
 ## Reproduce the result offline
 
 Run `python tools/check_copy.py` to analyze the [recorded samples](data/logs/copy_20261213.csv).

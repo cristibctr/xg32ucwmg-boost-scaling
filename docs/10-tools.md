@@ -100,6 +100,11 @@ Config syntax for `uart_cmp.py`:
 
 ## Test pages
 
+Use [Check pixel copying](../tools/pixel-check.html) with the case closed.
+It draws one line per half and estimates side light from a close-up.
+See the [method and camera limits](17-boost-copy.md#check-after-reassembly).
+The [column test](../tools/column-test.html) adds gray and red reference strips.
+
 `sweep.html`, `vpat.html`, `htest.html`, `sbs.html`, `calib.html`, `calib_vh.html`, `calib_leak.html` and
 `calib_modes.html` are the earlier static or clock-synced patterns. `screen.html` supersedes them for automated work.
 
