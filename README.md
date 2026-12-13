@@ -6,8 +6,9 @@ getting a live debug console on the scaler, and several thousand automated regis
 
 ## Findings
 
-**No tested setting has shown exact pixel doubling at 480 Hz.** The investigation remains open.
-The [firmware replay and log review](docs/11-boost-audit.md) correct two earlier conclusions.
+**No tested setting has shown exact pixel doubling at 480 Hz.**
+The [live tests on 13 December](docs/16-boost-position.md) identified a way to set the
+horizontal step to exactly half an input column. The line readings still matched the original blur signature.
 
 - The monitor accepts 1920 × 1080 in Boost mode. Block 9 takes 1920 columns and produces 3840.
   It keeps 1080 rows. The photos and line tests support vertical row pairing inside the panel.
@@ -20,9 +21,10 @@ The [firmware replay and log review](docs/11-boost-audit.md) correct two earlier
 - On five extra gray pairs, register `0x20 = 0x69` gave a mean vertical/horizontal counter mismatch of
   **5.95%**, compared with **43.90%** for the previous black/white candidate `0x82`. The counter cannot
   measure individual columns. Neither setting is a verified fix.
-- With `F0=01`, the counter response to changing `20` from `80` to `82` fell by about 99%.
-  The [eight-image check](docs/13-f0-limits.md) found no direct call to the seven known scaler
-  access functions that selects F0 through FB. The five pairs changed together between F0 measurements.
+- The new measurements fit two horizontal sections. F2 and F6 set their starting steps,
+  F4 and F8 change the steps along a row, and FA sets the boundary. With F0 enabled and
+  all five pairs zero, the scaler raised a buffer flag. The [earlier F0 comparison](docs/13-f0-limits.md)
+  did not check this flag.
 - The [USB bridge trace](docs/14-usb-bridge.md) shows that the scaler initiates transfers to the
   USB-C power controller. No verified USB or DisplayPort route to block 9 was found.
 
@@ -48,6 +50,7 @@ It needs no serial connection. For offline analysis run `python tools/audit_boos
 | [13 – What the saved tests tell us about F0](docs/13-f0-limits.md) | Comparison with all 256 sharpness values, order of writes and eight firmware images |
 | [14 – Can the USB hub read block 9?](docs/14-usb-bridge.md) | Power controller, DDC pin assignments and offline transfer tests |
 | [15 – NT68575 external diagnostics](docs/15-external-diagnostics.md) | Scaler labels, shared updater library, service tools and vendor contacts |
+| [16 – Horizontal position at 480 Hz](docs/16-boost-position.md) | F0 and five pairs, buffer status, edge positions and exact 2× step tests |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
@@ -56,6 +59,7 @@ It needs no serial connection. For offline analysis run `python tools/audit_boos
 docs/                 write-up (start with 01)
 docs/archive/         earlier reports from the firmware-only phase
 tools/audit_boost.py  offline analysis of the original captures
+tools/boost_position.py  offline comparison of the position model with 137 edge measurements
 tools/column-test.html   optical test with local reference levels
 tools/uart-bench/     UART console scripts, pattern server, test pages, Windows helpers
 tools/firmware/       NVTSC_IMG container parser/extractor + disassembly exporter (no firmware included)

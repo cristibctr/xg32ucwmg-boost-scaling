@@ -65,8 +65,11 @@ lists missing tests and explains the changed geometry.
 | `0x8E`, `0xA1` b0, `0xC6` b4 | Restore failures or drift. The 0x8E failure occurred on the first attempt after other fields changed |
 | `0xD0`–`0xD7` = `30 00 01 C0 00 30 00 C0` | Shared initial values. D1, D2, D4 and D6 accepted all eight bit changes. D0, D3, D5 and D7 changed later |
 | `0xDC`–`0xDF` | Live per-bank status/counters |
-| **`0xF0` b0** | Reduces the mean absolute V counter difference between `0x20 = 0x80` and `0x82` by [98.99% across five inputs](12-f0-and-access.md). The effect on visible blur is unknown |
-| `0xF2`–`0xFB` | Five possible byte pairs. The even bytes went from 00 to 80 during the sweep |
+| **`0xF0` b0** | Selects the [programmed horizontal mapping](16-boost-position.md). All-zero pairs with F0=01 raised a FIFO flag at 8E |
+| `0xF1` | Unknown. 40 and 80 gave similar readings to 00 at the 2× step |
+| `0xF2` and `0xF6` pairs | Starting horizontal step in each section. 8000 fits half a source column per output column |
+| `0xF4` and `0xF8` pairs | Change in step within each section. See the [position model](16-boost-position.md) |
+| `0xFA` pair | Boundary between the two sections. 0040 and 0080 fit 512 and 1024 output columns |
 
 No tested setting has shown exact duplication.
 

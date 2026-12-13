@@ -7,6 +7,9 @@ The [follow-up analysis](13-f0-limits.md) checks all 256 sharpness values and re
 
 ## The effect of F0
 
+The [13 December tests](16-boost-position.md) found that F0 can change which input
+columns contribute to the count. The comparison below predates those tests.
+
 The [00:58:50 comparison](../data/logs/cmp_log.txt) started with `20=82` and `F0=00`.
 The script set and checked both bytes for each measurement. Each input had two rounds.
 For each configuration, average its two vertical pattern counts (V). Then take the absolute

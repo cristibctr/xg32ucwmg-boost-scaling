@@ -7,7 +7,8 @@ Camera macro shots were too slow and too noisy for thousands of tests. Instead, 
 
 The Novatek SoC has an image-statistics block at `0xD004xxxx`. It most likely feeds OLED brightness limiting and
 burn-in protection, so **it was only ever read, never written** (see [08](08-dead-ends-and-corrections.md)). Its word
-`0xD0040040` is a content-dependent sum over the displayed frame. It was calibrated with known full-screen patterns:
+`0xD0040040` is a content-dependent sum. The [13 December tests](16-boost-position.md)
+show a response to the left half and full height at 480 Hz. Full-screen patterns gave these readings:
 
 | Pattern (Boost mode) | `0xD0040040` |
 |---|---|
@@ -24,8 +25,8 @@ burn-in protection, so **it was only ever read, never written** (see [08](08-dea
 What this tells us:
 - It ignores pixels that are pure 0 or pure 255, and it's **non-monotonic** in grey level. It isn't a histogram, so
   a single reading can't be read as "more blur" or "less blur" on its own.
-- Earlier notes report zero in tenths 5–9. The later band summary reports ratios in all ten bands.
-  The repository lacks the raw readings needed to resolve this difference.
+- Earlier notes disagree about the right half. The [new band readings](../data/logs/boost_20261213.csv)
+  in run 150902 give zero for all four bands on the right at the original settings.
 - The line readings differ by orientation. Several flat gray levels also read zero. A zero cannot prove that
   all columns are black or white. The 174.7 M blind test included a gray band.
 

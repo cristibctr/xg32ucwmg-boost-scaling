@@ -1,5 +1,9 @@
 # What the saved tests tell us about F0
 
+**Update on 13 December.** [New live measurements](16-boost-position.md) separate the five
+pairs and identify a buffer flag when F0 is enabled with all pairs at zero.
+This page covers only the earlier records.
+
 **F0 bit 0 changes the measured response to the sharpness control. Its circuit function is unknown.**
 The five apparent pairs cannot be identified separately from the available measurements.
 No case opening, register access or firmware update was used for this analysis.
