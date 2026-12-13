@@ -47,6 +47,7 @@ It needs no serial connection. For offline analysis run `python tools/audit_boos
 | [12 – F0 and external access](docs/12-f0-and-access.md) | Paired fields, four stock firmware images, VividPixel and USB command handling |
 | [13 – What the saved tests tell us about F0](docs/13-f0-limits.md) | Comparison with all 256 sharpness values, order of writes and eight firmware images |
 | [14 – Can the USB hub read block 9?](docs/14-usb-bridge.md) | Power controller, DDC pin assignments and offline transfer tests |
+| [15 – NT68575 external diagnostics](docs/15-external-diagnostics.md) | Scaler labels, shared updater library, service tools and vendor contacts |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
