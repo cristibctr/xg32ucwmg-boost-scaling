@@ -1,5 +1,9 @@
 # 18 — Firmware candidate for 1080p Boost
 
+This report covers the **automatic** builds in v0.1.0-alpha.1. The separate
+[MCM103 OSD switch](20-osd-toggle.md) has its own files, checksums and test results.
+Use the matching verifier for each build.
+
 **Offline only. No custom firmware was installed.** The live fix uses
 [one register](17-boost-copy.md). It survived mode changes. Its state after
 power loss is unknown. The candidate would apply the setting during mode

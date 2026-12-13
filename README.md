@@ -11,11 +11,19 @@ same sample position. The counters cover the left half of the image. We have no 
 photo of the new setting or direct measurement of the panel drive.
 
 > [!WARNING]
-> The [v0.1.0-alpha.1 prerelease](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1)
-> contains complete modified XG32UCWMG scaler images for offline study.
-> **Do not flash them.** Only the live UART setting has been tested on hardware.
-> A failed boot may require board repair. See [builds and hashes](docs/18-boost-firmware.md#experimental-prerelease)
-> and [what ASUS documents](docs/19-usb-recovery.md#what-asus-documents).
+> **Offline firmware experiments only. Do not flash either build.**
+> The live UART test ran on stock firmware. A failed boot may require board repair.
+> See [what ASUS documents](docs/19-usb-recovery.md#what-asus-documents).
+
+## Firmware experiments
+
+| Prerelease | ASUS base | Behavior in emulation |
+|---|---|---|
+| [Automatic · v0.1.0-alpha.1](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1) | MCM103 and MCM105 | [Selects copying automatically](docs/18-boost-firmware.md) for the target dimensions. |
+| [OSD switch · v0.2.0-alpha.1](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.2.0-alpha.1) | MCM103 only | Adds [Gaming → Integer Scaling](docs/20-osd-toggle.md). Press the joystick to switch copying on or off. |
+
+These are separate experiments. The OSD build starts from the original ASUS
+MCM103 image. It adds a manual switch and leaves the automatic release unchanged.
 
 ## Use the setting
 
@@ -37,10 +45,10 @@ to this register has been verified.
 
 ## Can I disconnect UART?
 
-Yes. Removing power may clear the live setting. The [firmware candidate](docs/18-boost-firmware.md)
-applies it in emulation and clears it when the image size changes. **No custom firmware has
-been installed.** The final flash operation, a cold start and recovery still need hardware
-tests. Keep the candidate off update media.
+Yes. Removing power may clear the live setting. Both firmware experiments
+work without UART in emulation. The OSD switch uses the current register value
+and saves no preference. The tests do not establish that the monitor will boot
+or recover after a failed update. Keep both builds off update media.
 
 We reached the [USB update screen without DisplayPort](docs/19-usb-recovery.md)
 on MCM103. We used empty USB ports. Recovery after a failed boot is still unverified.
@@ -79,6 +87,7 @@ The other reports cover firmware analysis, the UART connection and earlier exper
 | [17 – Pixel copying at 480 Hz](docs/17-boost-copy.md) | Enable, check, restore and interpret the digital measurements |
 | [18 – Firmware candidate](docs/18-boost-firmware.md) | Mode selection, USB checks, boot tests and limits on recovery |
 | [19 – USB recovery](docs/19-usb-recovery.md) | No-video test, wake buttons and the need for a running main program |
+| [20 – Integer Scaling in the OSD](docs/20-osd-toggle.md) | MCM103 switch, joystick tests, guard conditions and reproducible archive |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
