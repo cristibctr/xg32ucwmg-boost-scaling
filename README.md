@@ -35,6 +35,9 @@ applies it in emulation and clears it when the image size changes. **No custom f
 been installed.** The final flash operation, a cold start and recovery still need hardware
 tests. Keep the candidate off update media.
 
+We reached the [USB update screen without DisplayPort](docs/19-usb-recovery.md)
+on MCM103. We used empty USB ports. Recovery after a failed boot is still unverified.
+
 After a restart, open [Check pixel copying](tools/pixel-check.html) in a browser.
 Use a close-up photo to inspect each half of the panel. The page works offline.
 It does not change settings or read the register. See [the limits](docs/17-boost-copy.md#check-after-reassembly).
@@ -68,6 +71,7 @@ The other reports cover firmware analysis, the UART connection and earlier exper
 | [16 – Horizontal position at 480 Hz](docs/16-boost-position.md) | F0 and five pairs, buffer status, edge positions and exact 2× step tests |
 | [17 – Pixel copying at 480 Hz](docs/17-boost-copy.md) | Enable, check, restore and interpret the digital measurements |
 | [18 – Firmware candidate](docs/18-boost-firmware.md) | Mode selection, USB checks, boot tests and limits on recovery |
+| [19 – USB recovery](docs/19-usb-recovery.md) | No-video test, wake buttons and the need for a running main program |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout

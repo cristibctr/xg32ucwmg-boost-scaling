@@ -25,8 +25,15 @@ EMU = {
 
 
 def run(original, candidate, sources):
-    verify(original, candidate)
+    release = verify(original, candidate)
     image = NvtscImage(candidate)
+    # The sender copies 36 bytes, then two 12-byte runtime buffers.
+    # Use zero for the latter. replay_recovery.py checks the SPARC sender.
+    start = 0x1F2C60 if release.name == "MCM103" else 0x1F8AA0
+    wake = b"".join(image.read_va(p, 36) + bytes(24) for p in (start, start - 40))
+    # The disk program is inside the main image. It has a different role
+    # from the standalone USB host in the third record.
+    disk = image.read_va(0x1F5D78 if release.name == "MCM103" else 0x1FBBB8, 0x93F0)
     boot, standby, usb = (c.payload for c in image.chunks[:3])
     table = image.chunks[-1]
     if (table.flash_addr, table.size, len(boot), len(standby), len(usb)) != (
@@ -47,7 +54,8 @@ def run(original, candidate, sources):
                         "core.c", "opcodes.c", "disasm.c", "-o", str(exe)],
                        cwd=path, check=True, timeout=60)
         files = []
-        for i, data in enumerate((boot, usb, standby[:65536], standby[65536:], original, candidate)):
+        parts = (boot, usb, standby[:65536], standby[65536:], original, candidate, wake, disk)
+        for i, data in enumerate(parts):
             part = path / f"part{i}.raw"
             part.write_bytes(data)
             files.append(str(part))

@@ -1,0 +1,11 @@
+session,sample,elapsed_ms,display,hub_usb2,hub_usb3,hub_control,asus_updater_id,novatek_name,usb_disk_count
+presence,1,0,1,1,1,1,0,0,0
+presence,300,133900,1,1,1,1,0,0,0
+novideo,1,0,1,1,1,1,0,0,0
+novideo,79,34984,0,1,1,1,0,0,0
+novideo,813,327032,0,0,0,0,0,0,0
+novideo,1322,511889,1,0,0,0,0,0,0
+novideo,1340,519550,1,0,1,0,0,0,0
+novideo,1341,519962,1,1,1,0,0,0,0
+novideo,1343,520909,1,1,1,1,0,0,0
+novideo,1400,546034,1,1,1,1,0,0,0

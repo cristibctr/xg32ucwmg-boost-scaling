@@ -63,11 +63,12 @@ static void observe_usb_requests(struct em8051 *unused, uint16_t address, uint8_
     ram[address] = value;
 }
 
-/* Check the known standby keypad sample on the modeled cold start. */
+/* Check all twelve ADC inputs and both digital key bits on the modeled cold start. */
 static uint8_t observe_keypad(struct em8051 *unused, uint16_t address)
 {
     (void)unused;
-    assert(address != 0xf3c5);
+    assert(address != 0xf003 && !(address >= 0xf3c5 && address <= 0xf3cc));
+    assert(address != 0xf3d5 && address != 0xf3d6 && address != 0xf5d5 && address != 0xf5d6);
     return ram[address];
 }
 
@@ -185,7 +186,14 @@ static void check_standby_start(const char *first, const char *second, unsigned 
     cpu.xread = observe_keypad;
     assert(cpu.mPC == 0);
     memcpy(ram + 0x3000, boot_shared, sizeof boot_shared);
-    ram[0xf3c5] = sample;
+    ram[0xf003] = 3;
+    memset(ram + 0xf3c5, 0xff, 8);
+    if (sample <= 0xff)
+        ram[0xf3c5] = sample; /* Prior single-channel controls */
+    else {
+        ram[0xf3c9] = (uint8_t)(sample >> 8);
+        ram[0xf3ca] = (uint8_t)sample;
+    }
     ram[0xd511] = platform;
     unsigned tick = 100, scan = 0, launches = 0, heartbeats = 0;
     unsigned usb_loads = 0, crashes = 0;
@@ -345,6 +353,7 @@ static void message(unsigned op, unsigned set, unsigned test_reply)
         assert(tx[i] == (test_reply ? 0x91 + i : 0));
 }
 #include "replay_usb.h"
+#include "replay_keys.h"
 
 static unsigned select_region(const char *file, unsigned markers)
 {
@@ -380,8 +389,10 @@ static unsigned select_region(const char *file, unsigned markers)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 7);
+    assert(argc == 9);
     setbuf(stdout, NULL);
+    check_disk_status(argv[8]);
+    check_keys(argv[1], argv[3], argv[4], argv[7]);
     file_sizes(argv[2]);
     puts("Stock package");
     check_usb(argv[2], argv[5]);

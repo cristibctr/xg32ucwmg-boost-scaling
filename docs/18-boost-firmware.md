@@ -6,8 +6,9 @@ power loss is unknown. The candidate would apply the setting during mode
 selection with no serial cable. It has never started on a monitor.
 
 The external USB port supports the normal [ASUS update process](https://www.asus.com/support/faq/1041883/).
-That lets the case stay closed. A USB update file does not contain a full
-backup of this unit. The tests below cannot support a 95% success estimate.
+We reached the [update screen without a video signal](19-usb-recovery.md)
+with the case closed. A USB update file does not contain a full backup of
+this unit. The tests below cannot support a 95% success estimate.
 
 ## What changes
 
@@ -47,6 +48,7 @@ initialization. An unplugged input does not guarantee that the task stays idle.
 | [Unicorn SPARC](../tools/firmware/verify_boost_firmware.py) | 756 comparisons per release. Only the expected read, conditional write and log change. | Clock and log functions simulated. Tests all byte values, single upper bits, dimensions, eight channels and repeated modes. |
 | [QEMU LEON2](../tools/firmware/replay_leon2.py) | 884 comparisons per release, repeated with 16 and 8 register windows. Exactly 82 control changes per run. | Original clock and log functions. Eleven banks, stack and return checked after each call. RAM stands in for peripherals. |
 | [MCM103 display path](../tools/firmware/replay_display.py) | 105 [recorded scenarios](../data/logs/mcm103_modes_20261213.csv) and 36 non-Boost controls. Seven enables, 40 restores and 94 unchanged. All 22,194 other writes matched. | Synthetic receiver and timings. Includes 24 output lock cases. No optical result. |
+| [USB update shortcut](19-usb-recovery.md) | 32 comparisons per release. The patch preserved the error screen with no drive. | Main program already running. Synthetic receiver and buttons. |
 | USB checksum | All eight predicted results matched. | Programmed data and cold boot remain untested. |
 
 Unicorn and QEMU share some emulator technology. These runs cover different
@@ -119,7 +121,9 @@ use a representative 16 MiB device ID. No chip ID or current slot was read.
 
 Two simulated cold starts selected the same unresponsive main image at each
 of two alternate offsets. Even an erased main address did not cause a retry
-of the other region. The modeled starts never read the known keypad sample.
+of the other region. The modeled cold starts never read the keypad inputs.
+In [wake tests](19-usb-recovery.md#what-the-standby-controller-can-do) the
+standby controller read a single key and started the selected main program.
 With the main processor silent, [standby replies](../data/logs/mcm103_standby_20261213.csv)
 for GET DD, GET 10 and SET DD were all zero on both regions and eight modeled
 ports. All seeded test replies passed. No tested path started the USB loader.

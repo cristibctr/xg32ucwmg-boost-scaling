@@ -408,3 +408,38 @@ static void check_usb(const char *file, const char *package)
     for (unsigned current = 0; current < 2; current++)
         check_staging(file, current);
 }
+
+/* This USB device program is embedded in the main image. It is separate
+   from the flash-drive host. Run only the finish flag and status publisher. */
+static void disk_steps(uint16_t start, uint16_t end)
+{
+    cpu.mPC = start;
+    for (unsigned i = 0; cpu.mPC != end && i < 500; ++i)
+        step();
+    assert(cpu.mPC == end && cpu.mSFR[REG_SP] == 0x60);
+}
+
+static void check_disk_status(const char *file)
+{
+    load_cpu(file, 0x93f0);
+    cpu.mSFR[REG_SP] = 0x60;
+    const unsigned status[] = {0x81, 0xd1, 0xd0, 0xd1};
+    for (unsigned port = 0; port < 2; ++port) {
+        for (unsigned busy = 0; busy < 2; ++busy) {
+            for (unsigned flags = 0; flags < 4; ++flags) {
+                ram[0xccb + port] = busy ? 0x97 : 0;
+                ram[0xf190 + 2 * port] = 0;
+                ram[0x56e + port] = flags;
+                if (flags == 2) {
+                    ram[0x56e + port] = 0;
+                    ram[0x10a] = port;
+                    disk_steps(0x4d16, 0x4d27);
+                    assert(ram[0x56e + port] == 2);
+                }
+                disk_steps(port ? 0x6ce6 : 0x6ca0, port ? 0x6d1b : 0x6cd4);
+                assert(ram[0xf190 + 2 * port] == (busy ? 0x97 : status[flags]));
+            }
+        }
+    }
+    puts("PASS. 16 USB device status cases, including transfer finish on both ports.");
+}

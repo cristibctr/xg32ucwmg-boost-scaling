@@ -93,7 +93,8 @@ Config syntax for `uart_cmp.py`:
 | `tools/firmware/replay_leon2.py` | Compare eleven banks in QEMU with the original clock and logging functions. |
 | `tools/firmware/replay_display.py` | Check MCM103 receiver, aspect, capture, scaler and output stages against the saved cases and non-Boost controls. |
 | `tools/firmware/replay_update_sum.py` | Run the scaler checksum routine against stock, modified and damaged input. |
-| `tools/firmware/replay_standby.py` | Run the boot, standby and USB programs in emu8051, including file layouts and staging. |
+| `tools/firmware/replay_standby.py` | Run the boot, standby and USB programs in emu8051, including wake inputs, file layouts and staging. |
+| `tools/firmware/replay_recovery.py` | Check the [USB shortcut](19-usb-recovery.md), display task order and USB device status under Unicorn. |
 | `tools/firmware/check_usb_layout.py` | Read the hash and cluster map of a known candidate on Windows. Does not prepare media. |
 | `tools/firmware/check_u8_backup.py` | Compare two independent U8 files and an optional restore readback. |
 | `tools/firmware/export_disasm.py` | Regenerates the 19 annotated disassembly listings of the key routines |
