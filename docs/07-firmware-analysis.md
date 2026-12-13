@@ -14,8 +14,9 @@ Disassembly used capstone (SPARC big-endian) and Ghidra. No firmware is included
 - `USBFlashDriveUpdate/XG32UCWMG.bin` (MCM105, `0x331B80` bytes) is a Novatek `\x7fNVTSC_IMG` container:
   - 16 chunks, each with a `0x20`-byte header: big-endian `u32 [flash_addr, size, csum, flags=0x04000000]` plus 16
     reserved bytes. The first header is at `0x20`, and the chain ends exactly at end-of-file.
-  - **Checksums:** per chunk, `csum = sum(payload) & 0xFFFF`. For the USB-stick path there's a whole-file 16-bit sum
-    in the filename. The parser does not verify update policy or recovery.
+  - Each chunk uses `csum = sum(payload) & 0xFFFF`. The scaler compares the USB file sum with the
+    embedded `CHK` at Leon2M offset `0x20017`. The filename value appears in a log message.
+    See [the checksum replay](18-boost-firmware.md) for the MCM103 padding issue.
   - The Leon2M runtime is chunk 5 (flash `0x246000`, `0x1F0000` bytes) plus chunk 6 (flash `0x436000`, `0x15580`
     bytes), giving runtime VA `0x000000`–`0x20557F` (VA = flash − `0x246000`).
   - [`tools/firmware/nvtsc_img.py`](../tools/firmware/nvtsc_img.py) parses and re-serialises the container
@@ -70,16 +71,13 @@ Register helpers:
 - **No DDC/CI path to MMIO.** Factory VCP `F1` sub-commands `0x11`–`0x40` (table `0x132804`) and the alternate parser
   `0xC7A28` only reach bounded storage regions through `0x145AC4`. Neither can form a `0xCF…` address.
 
-## Flash route (documented, unused)
+## USB update and recovery
 
-The NT68500 family can be flashed without a programmer through the built-in USB-stick updater:
-- A correctly named image goes on a FAT32 stick in the Service USB port.
-- Both the ISP controller and Leon2M verify the whole-file checksum and header **before** erasing, so a malformed
-  image aborts safely.
+ASUS supplies an external USB update route for this model. The replay reached the
+request to start a separate ISP ROM. Its code is absent from both packages. We cannot
+verify the erase order or infer that a failed update leaves a working boot image.
 
-A code cave exists at VA `0x1FBCB8` (3840 zero bytes), and a hook point was identified at `0x14778C` (in the
-mode-change detector).
-
-No custom firmware was flashed. The earlier `0x20 = 0x82` patch was declined.
-The [working control](17-boost-copy.md) changes `0x24` in block 9 through UART.
-This leaves the installed firmware intact. Recovery from an unsuccessful flash is unverified.
+The zero-filled MCM105 range at `0x1FBCB8` lies inside the embedded USB program.
+Do not place scaler code there. The [current candidate](18-boost-firmware.md) stays
+within `drv_Scaler_ModeSel`. It uses the [working control](17-boost-copy.md) in
+block 9 at `0x24`. No custom firmware was flashed.

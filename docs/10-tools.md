@@ -87,7 +87,14 @@ Config syntax for `uart_cmp.py`:
 | `tools/firmware/compare_scalers.py` | Compare direct writes, replay Set VCP 87h and check USB command tables in [four stock images](12-f0-and-access.md) |
 | `tools/firmware/trace_offsets.py` | Trace the register argument of direct scaler reads and writes across [eight images](13-f0-limits.md) |
 | `tools/f0_limits.py` | Test whether any sharpness value reproduces the six F0 readings and reconstruct the order of pending writes |
-| `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split. Also `extract-runtime` / `flash-image` to regenerate the analysed images |
+| `tools/firmware/nvtsc_img.py` | Parse and serialize `NVTSC_IMG` and recompute chunk sums. The reconstructed `flash-image` lacks device data. It cannot replace a U8 backup. |
+| `tools/firmware/boost_firmware.py` | Build and verify the [offline candidate](18-boost-firmware.md). Checks the stock hash, both checksum types, allowed edits and final hashes. |
+| `tools/firmware/verify_boost_firmware.py` | Compare original and modified SPARC code across modes, channels and control values. |
+| `tools/firmware/replay_leon2.py` | Compare eleven banks in QEMU with the original clock and logging functions. |
+| `tools/firmware/replay_update_sum.py` | Run the scaler checksum routine against stock, modified and damaged input. |
+| `tools/firmware/replay_standby.py` | Run the boot, standby and USB programs in emu8051, including file layouts and staging. |
+| `tools/firmware/check_usb_layout.py` | Read the hash and cluster map of a known candidate on Windows. Does not prepare media. |
+| `tools/firmware/check_u8_backup.py` | Compare two independent U8 files and an optional restore readback. |
 | `tools/firmware/export_disasm.py` | Regenerates the 19 annotated disassembly listings of the key routines |
 | `tools/ghidra/` | Ghidra memory map, seeds, names and headless runner. See its [README](../tools/ghidra/README.md) |
 

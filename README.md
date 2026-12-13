@@ -28,6 +28,13 @@ Use Restore for factory processing there. If a reset clears the setting, run Ena
 in Boost. Persistence after power loss is untested. No USB or DisplayPort control path
 to this register has been verified.
 
+## Can I disconnect UART?
+
+Yes. Removing power may clear the live setting. The [firmware candidate](docs/18-boost-firmware.md)
+applies it in emulation and clears it when the image size changes. **No custom firmware has
+been installed.** The final flash operation, a cold start and recovery still need hardware
+tests. Keep the candidate off update media.
+
 ## Reproduce the result offline
 
 Run `python tools/check_copy.py` to analyze the [recorded samples](data/logs/copy_20261213.csv).
@@ -56,6 +63,7 @@ The other reports cover firmware analysis, the UART connection and earlier exper
 | [15 – NT68575 external diagnostics](docs/15-external-diagnostics.md) | Scaler labels, shared updater library, service tools and vendor contacts |
 | [16 – Horizontal position at 480 Hz](docs/16-boost-position.md) | F0 and five pairs, buffer status, edge positions and exact 2× step tests |
 | [17 – Pixel copying at 480 Hz](docs/17-boost-copy.md) | Enable, check, restore and interpret the digital measurements |
+| [18 – Firmware candidate](docs/18-boost-firmware.md) | Mode selection, USB checks, boot tests and limits on recovery |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
