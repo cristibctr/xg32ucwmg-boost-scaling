@@ -1,4 +1,7 @@
-# Archive: earlier-phase reports
+# Archive of early reports
+
+For the working result, see the [MCM103 menu switch](../22-osd-hardware.md).
+The archived reports predate the USB installation.
 
 These reports were written during the firmware-only phase, before the monitor was opened, plus the first teardown
 guide. They're kept as a record of the method.

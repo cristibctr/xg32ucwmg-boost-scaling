@@ -6,14 +6,15 @@ after a failed start remain unverified. These results cannot support a 95%
 safety estimate. See the [recovery findings](19-usb-recovery.md).
 
 This test covers the [automatic MCM103 prerelease](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1)
-on the XG32UCWMG. The [OSD switch](20-osd-toggle.md) has different code and a different hash.
+on the XG32UCWMG. The [working OSD switch](22-osd-hardware.md) has different
+code and a different hash. See the [OSD file checks](install.md#prepare-the-drive-on-the-pc).
 
 ## PC readback on 13 December 2026
 
 [ASUS specifies FAT32](https://www.asus.com/us/support/faq/1041883/).
 Windows formatted one 123,048,296,448-byte USB stick at full capacity.
 Windows warned that some devices have compatibility problems above 32 GB.
-The monitor's physical USB compatibility is unknown.
+The same drive later worked with the OSD image through port 9.
 
 | Check | Result |
 | --- | --- |
@@ -30,9 +31,10 @@ SHA-256 of the file on the stick was
 
 Python 3.12 returned Windows error 87 for `os.fstat` on the open FAT32 file.
 The [layout checker](../tools/firmware/check_usb_layout.py) now measures the
-length by seeking on the same handle. The [read-only Windows check](../tools/firmware/check_mcm103_media.ps1)
-checks the USB volume, root names, hash and allocation map. It does not read
-raw sectors. The direct sector comparison above was a separate check.
+length by seeking on the same handle. With `-Build Automatic`, the
+[read-only Windows script](../tools/firmware/check_mcm103_media.ps1)
+checks the USB volume, root names, hash and allocation map. The direct
+sector comparison above was a separate check.
 
 ## USB replay
 

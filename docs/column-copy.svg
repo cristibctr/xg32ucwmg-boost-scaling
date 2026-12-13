@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="186" viewBox="0 0 920 186" role="img" aria-labelledby="title detail">
+  <title id="title">One bright input column on a dark background</title>
+  <desc id="detail">Illustrative output for one white input column. The linear model spreads light onto four columns. Two copies of the input light two columns.</desc>
+  <rect width="920" height="186" rx="14" fill="#12171b"/>
+  <path d="M460 22V164" stroke="#38434c"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold">
+    <text x="30" y="41" fill="#e1e7eb">Off · Factory model</text>
+    <text x="490" y="41" fill="#95edd3">On · Integer scaling</text>
+  </g>
+  <g fill="#283138">
+    <path d="M30 60h400v74H30z M490 60h400v74H490z"/>
+    <path d="M150 60h160v74H150z" fill="#5c6368"/>
+    <path d="M190 60h80v74H190z" fill="#c6cbcd"/>
+    <path d="M650 60h80v74H650z" fill="#fff"/>
+  </g>
+  <g stroke="#12171b" stroke-width="3">
+    <path d="M70 60v74m40 0V60m40 0v74m40 0V60m40 0v74m40 0V60m40 0v74m40 0V60m40 0v74"/>
+    <path d="M530 60v74m40 0V60m40 0v74m40 0V60m40 0v74m40 0V60m40 0v74m40 0V60m40 0v74"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#b9c5cc">
+    <text x="30" y="163">Dim light in both adjacent columns</text>
+    <text x="490" y="163">Two copies of the source column</text>
+  </g>
+</svg>

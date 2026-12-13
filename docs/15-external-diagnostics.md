@@ -4,7 +4,9 @@
 reader was found.** No second monitor checked here had both a confirmed NT68575
 and a documented procedure for reading live scaler registers over USB or DisplayPort.
 This leaves the [internal UART](02-hardware-and-console.md) as the only verified
-route on the tested unit. The search did not rule out a manufacturer service tool.
+route for direct register reads on the tested unit. The search did not rule
+out a manufacturer service tool. The [OSD switch](22-osd-hardware.md) works
+with the case closed and needs no external register reader.
 
 ## Which monitors match?
 

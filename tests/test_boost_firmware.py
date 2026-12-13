@@ -177,16 +177,20 @@ class USBLayoutChecks(unittest.TestCase):
         file = Mock(drive="F:", anchor="F:/")
         file.parent = Path("F:/")
         file.resolve.return_value = file
-        file.open.return_value = BytesIO(content)
         release = Mock(candidate=sha256(content).hexdigest())
         release.name = "MCM103"
-        with patch.object(usb.sys, "platform", "win32"), \
-                patch.object(usb, "RELEASES", [release]), \
-                patch.object(usb, "volume", return_value=("FAT32", 512, 64)), \
-                patch.object(usb, "allocation", return_value=[102]) as query:
-            self.assertEqual(usb.inspect(file), ("MCM103", "FAT32", 512, 64, [102], True))
-        file.open.assert_called_once_with("rb")
-        query.assert_called_once_with(file.open.return_value, len(content), 32768)
+        for label, digest in [("Automatic", usb.OSD_SHA256), ("OSD", release.candidate)]:
+            file.open.reset_mock()
+            file.open.return_value = BytesIO(content)
+            with self.subTest(label=label), \
+                    patch.object(usb.sys, "platform", "win32"), \
+                    patch.object(usb, "RELEASES", [] if label == "OSD" else [release]), \
+                    patch.object(usb, "OSD_SHA256", digest), \
+                    patch.object(usb, "volume", return_value=("FAT32", 512, 64)), \
+                    patch.object(usb, "allocation", return_value=[102]) as query:
+                self.assertEqual(usb.inspect(file), (f"MCM103 {label}", "FAT32", 512, 64, [102], True))
+                file.open.assert_called_once_with("rb")
+                query.assert_called_once_with(file.open.return_value, len(content), 32768)
 
     @staticmethod
     def allocation(*extents):

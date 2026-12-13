@@ -1,5 +1,8 @@
 # 02 – Hardware access and the UART debug console
 
+This is the original bench setup. The [OSD switch](install.md) uses the
+external USB port. Installation and normal use require no internal connection.
+
 > ⚠️ [ASUS warns against opening the monitor](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG32UCWMG/XG32UCWMG_English.pdf#page=6)
 > due to shock risk. The bench setup used **GND, TX and RX** at
 > **3.3 V logic**. Never connect the adapter's VCC/5 V pin to the board.

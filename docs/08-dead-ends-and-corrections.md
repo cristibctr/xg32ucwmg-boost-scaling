@@ -17,6 +17,14 @@ Hypotheses that looked promising and turned out wrong. They're kept here so nobo
 | **0xD0–0xD7 (`0x30`/`0xC0`) are the ¾ blend weights** | 0x30 = 48/64 and 0xC0 = 192/256 are both ¾ | Shared initial values do not identify their purpose. The bytes changed during the sweep. See [11](11-boost-audit.md) |
 | **Sharpen afterwards to recover NN** | The best `0x20` values hit V/H ≈ 1.00 on some pairs | A fixed linear filter cannot invert this model. A [phase-dependent inverse](06-root-cause.md) exists in exact arithmetic. No available control implements it in these tests |
 
+## Corrections from the USB tests
+
+The warning screen appears before the drive check. Its appearance cannot
+confirm file acceptance. Its disappearance cannot confirm success. The
+[working OSD row](22-osd-hardware.md) after the restart distinguishes the
+new firmware from stock MCM103. The stock reinstall remains inconclusive.
+The [normal no-video shortcut](19-usb-recovery.md) requires the main program.
+
 ## Approaches ruled out by the owner
 
 - Sending 3840 × 1080 from the GPU, i.e. having the GPU do the horizontal doubling. It also doesn't lock at 480 Hz.

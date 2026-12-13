@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE
 sys.path.insert(0, str(TOOLS))
 import boost_firmware as bf
+import build_osd as osd
 from nvtsc_img import NvtscImage
 import replay_leon2 as q
 from replay_leon2 import put, load, ins, SPIN, NOP, RETL
@@ -451,7 +452,7 @@ def compare(
     changed,
     title,
     scripts,
-    auto,
+    transitions,
     baseline,
     expected_calls,
     cycles=1000,
@@ -478,7 +479,7 @@ def compare(
     assert all("0x0010f218:" in t and "0xa00295e0:" in t for t in (log1, log2))
     if not scripts:
         assert log1 == log2
-    for snap, expected in [(before, baseline), (after, auto)]:
+    for snap, expected in [(before, baseline), (after, transitions)]:
         journal = snap[0x4203A000]
         assert int.from_bytes(journal[:4], "big") == cycles
         assert summary(journal) == expected, (title, summary(journal), expected)
@@ -504,7 +505,7 @@ def compare(
         "| cycles",
         cycles,
         "| control transitions",
-        auto,
+        transitions,
         "| trace observer",
         observe,
     )
@@ -517,14 +518,18 @@ def main():
     parser.add_argument(
         "--candidate",
         type=Path,
-        help="verify this automatic MCM103 build or rebuild in memory",
+        help="verify this MCM103 build or rebuild in memory",
     )
+    parser.add_argument("--osd", action="store_true", help="test the manual switch")
     args = parser.parse_args()
     stock = args.stock.read_bytes()
-    candidate = args.candidate.read_bytes() if args.candidate else bf.build(stock)
-    assert bf.verify(stock, candidate) == bf.MCM103 and shutil.which(
-        "qemu-system-sparc"
-    )
+    build = osd.make if args.osd else bf.build
+    candidate = args.candidate.read_bytes() if args.candidate else build(stock)
+    if args.osd:
+        osd.verify(stock, candidate)
+    else:
+        assert bf.verify(stock, candidate) == bf.MCM103
+    assert shutil.which("qemu-system-sparc")
     original, changed = NvtscImage(stock), NvtscImage(candidate)
     print("MCM103 SHA-256", sha256(candidate).hexdigest())
 
@@ -550,7 +555,10 @@ def main():
         return {n: change(fn, flag if n > 100 else None) for n, fn, _ in steps}
 
     observed = []
-    expected = zero + [(n + 1, 2 if dims == boost else 0) for n, _, dims in steps]
+    # No joystick input. The manual switch must never turn itself on.
+    expected = zero if args.osd else zero + [
+        (n + 1, 2 if dims == boost else 0) for n, _, dims in steps
+    ]
     for watch in [False, True]:
         observed.append(
             case(
@@ -567,7 +575,7 @@ def main():
         case(
             f"retained receiver state {status}",
             schedule(status),
-            zero + [(101, 2)],
+            zero if args.osd else zero + [(101, 2)],
             zero,
             [(100, *boost)],
         )
@@ -577,6 +585,13 @@ def main():
         zero,
         zero + [(101, 2)],
         [(100, *full)],
+    )
+    case(
+        "Boost with copy on",
+        {100: rxcase(control=2)},
+        zero + [(101, 2)],
+        zero + [(101, 2)],
+        [(100, *boost)],
     )
     case(
         "unknown control",

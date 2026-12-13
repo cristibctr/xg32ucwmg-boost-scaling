@@ -1,4 +1,7 @@
-# 03 – Measurement method: judging the picture without looking at it
+# 03 · Measuring the picture with the monitor's counters
+
+These are bench measurements on stock firmware. See the [OSD report](22-osd-hardware.md)
+for the separate observations after the USB update.
 
 The monitor lay face-down on a bench with the back cover off, so nobody could watch the panel during experiments.
 Camera macro shots were too slow and too noisy for thousands of tests. Instead, the chip measured its own output.

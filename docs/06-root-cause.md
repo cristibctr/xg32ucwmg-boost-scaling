@@ -1,5 +1,8 @@
 # 06 – Where scaling occurs and what the model predicts
 
+The [working menu switch](22-osd-hardware.md) selects the horizontal copy
+mode in the scaler. It does not change the panel timing or apply an inverse filter.
+
 ## Two directions, two different mechanisms
 
 ```
@@ -12,8 +15,8 @@ GPU 1920×1080 ──► NT68575 scaler ─────────────�
 
 - **What the chip sends.** Block 9's input and output heights are both 1080. In Boost, the firmware's panel timing is
   **3840 active columns × 1080 active lines** (4416 clocks/line, 1184–1185 total lines at 480 Hz).
-- **What the panel does.** It lights 2160 physical rows from those 1080 lines by driving pairs of gate lines (rows)
-  with the same data.
+- **Panel model.** Driving pairs of rows with the same data would light 2160
+  physical rows from those 1080 lines.
   - LG Display describes this design in its patents
     ([US20240221680A1](https://patents.google.com/patent/US20240221680A1/en),
     [US12334021B2](https://patentimages.storage.googleapis.com/2d/0b/a9/4bac34d6975790/US12334021B2.pdf)):

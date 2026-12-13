@@ -1,5 +1,9 @@
 # 09 – Other monitors and the wider picture
 
+The [hardware result](22-osd-hardware.md) applies only to the XG32UCWMG
+with MCM103. A shared panel or similar model name does not establish
+firmware compatibility. Do not try this image on another monitor.
+
 ## Same panel family, same symptom
 
 The 32" 4K 240 Hz / 1080p 480 Hz WOLED panel is shared by several monitors. Public reports (web research, Dec 2026):

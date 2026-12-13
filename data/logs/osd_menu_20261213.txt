@@ -1,0 +1,11 @@
+PASS Exact build, record boundaries, direct references and SHA256 8f5ad4632b9c23272c619d0e5efc69c4b17ce875d636c33cb96dc7067ee54f94
+PASS All 23 language indices, seven original rows, new label, icon and focus states.
+PASS 14 key events. Entry, wrap, press, re-entry, right, back and 4K skip.
+PASS 857 invalid states, 32 repeated presses and 2 readback changes.
+PASS Unicorn mode selection. 884 cases, 78 clears, no auto-enable.
+PASS Display setup. 141 cases, 40 clears, 22194 other writes matched.
+PASS QEMU LEON2. Gaming page and ten events, original logging, simulated timer.
+PASS QEMU LEON2. 16 windows, 884 cases, 11 banks each.
+PASS QEMU LEON2. 8 windows, 884 cases, 11 banks each.
+PASS Emulated checksum routine. Accepted candidate, rejected one-bit change.
+Software emulation only. No panel, boot, programming or recovery test.

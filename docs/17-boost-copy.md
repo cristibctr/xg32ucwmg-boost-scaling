@@ -1,6 +1,11 @@
 # Horizontal pixel copying at 1080p and 480 Hz
 
-**Change block 9 register `0x24` from `0x00` to `0x02`.** On the test XG32UCWMG
+**This report covers the temporary UART change on stock firmware.** The
+[installed OSD switch](22-osd-hardware.md) uses the same register. For
+normal operation, [use the monitor menu](install.md#check-the-switch). No UART
+or Windows command files are needed.
+
+**The test changed block 9 register `0x24` from `0x00` to `0x02`.** On the test XG32UCWMG
 this gave the edge counts expected from 2× horizontal copying. The PC sent
 1920 × 1080 at 480 Hz over DisplayPort. The scaler produced 3840 × 1080.
 [Vertical row pairing](06-root-cause.md) in the panel is inferred.
@@ -31,10 +36,10 @@ only writes `00` or `02` at that address. It compares two snapshots before
 writing. If the reply is lost or verification fails, it tries to restore
 the factory value and reports whether it could confirm recovery. A broken
 serial link can prevent recovery. Neither tool writes to the statistics block.
-No code was flashed and no background process is required.
+This UART procedure leaves the installed firmware unchanged.
 
-The setting held through both 480 → 240 → 480 Hz and Boost → 4K → Boost.
-**It remains active in 4K.** Native black and white stripes retained detail,
+The temporary setting held through both 480 → 240 → 480 Hz and Boost → 4K → Boost.
+**On stock firmware it remained active in 4K.** Native black and white stripes retained detail,
 but uniform gray readings changed. Restore the factory setting for the original
 4K processing. We did not test a power cycle. If a reset clears the value,
 enable it again in Boost.

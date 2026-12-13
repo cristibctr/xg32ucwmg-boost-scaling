@@ -72,8 +72,10 @@ lists missing tests and explains the changed geometry.
 | `0xF4` and `0xF8` pairs | Change in step within each section. See the [position model](16-boost-position.md) |
 | `0xFA` pair | Boundary between the two sections. 0040 and 0080 fit 512 and 1024 output columns |
 
-The address of block 9 register `0x24` is `0xCF01F490`. Its value persisted in 4K
-and when Boost resumed. Use [the guarded tool](17-boost-copy.md) to apply or undo it.
+Block 9 register `0x24` is at `0xCF01F490`. The [UART change](17-boost-copy.md)
+on stock firmware stayed active in 4K and when Boost resumed. The
+[OSD patch](20-osd-toggle.md) clears a value of `02` on a change away from
+the target dimensions.
 
 ## Register `0x20` (`0xCF01F480`)
 

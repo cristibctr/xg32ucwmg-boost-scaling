@@ -1,4 +1,4 @@
-"""Read the Windows allocation map and hash of a known offline test file.
+"""Read the Windows allocation map and identify the exact scaling image.
 
 Accepts a path on a mounted drive. No raw disk handle, formatting, file
 creation, renaming or monitor access. A pass describes only the file layout.
@@ -14,8 +14,19 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from boost_firmware import RELEASES
+from build_osd import EXPECTED as OSD_SHA256
 
 FSCTL_GET_RETRIEVAL_POINTERS = 0x90073
+
+
+def identify(digest):
+    """The MCM103 builds have identical lengths and different hashes."""
+    if digest == OSD_SHA256:
+        return "MCM103 OSD"
+    for release in RELEASES:
+        if digest == release.candidate:
+            return f"{release.name} Automatic"
+    raise ValueError("File does not match a known scaling image")
 
 
 def runs(data, size, cluster_bytes):
@@ -90,15 +101,13 @@ def inspect(path):
         if not 3_000_000 <= size <= 3_500_000:
             raise ValueError("Unexpected update file size")
         digest = sha256(file.read(size + 1)).hexdigest()
-        match = next((r for r in RELEASES if r.candidate == digest), None)
-        if not match:
-            raise ValueError("File is not one of the tested offline candidates")
+        match = identify(digest)
         filesystem, sector, spc = volume(path.anchor)
         lengths = allocation(file, size, sector * spc)
         file.seek(0)
         if sha256(file.read(size + 1)).hexdigest() != digest:
             raise ValueError("File changed during the check")
-    return match.name, filesystem, sector, spc, lengths, path.parent == Path(path.anchor)
+    return match, filesystem, sector, spc, lengths, path.parent == Path(path.anchor)
 
 
 def problems(filesystem, sector, spc, lengths, at_root):
@@ -128,7 +137,7 @@ def main():
     except (ValueError, OSError) as exc:
         print(f"STOP. {exc}", file=sys.stderr)
         return 1
-    print("PASS for this file layout only. File name, USB compatibility, boot and recovery are untested.")
+    print("PASS for the image and layout only. This does not check the file name or monitor.")
     return 0
 
 

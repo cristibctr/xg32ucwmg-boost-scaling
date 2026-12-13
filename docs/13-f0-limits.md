@@ -4,8 +4,9 @@
 pairs and identify a buffer flag when F0 is enabled with all pairs at zero.
 This page covers only the earlier records.
 
-**F0 bit 0 changes the measured response to the sharpness control. Its circuit function is unknown.**
-The five apparent pairs cannot be identified separately from the available measurements.
+**F0 bit 0 changed the measured response to the sharpness control.**
+The early measurements could not identify the five pairs separately.
+The [OSD firmware](20-osd-toggle.md) leaves these fields alone.
 No case opening, register access or firmware update was used for this analysis.
 
 ## Does F0 select an existing sharpness setting?

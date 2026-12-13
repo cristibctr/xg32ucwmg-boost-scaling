@@ -6,8 +6,8 @@ All static work used the official ASUS packages:
   value.
 
 Disassembly used Capstone (SPARC big-endian) and Ghidra. The original packages
-are excluded from Git. The [modified test builds](18-boost-firmware.md#experimental-prerelease)
-are available separately as prerelease assets.
+are excluded from Git. The [MCM103 menu switch](20-osd-toggle.md) and the
+[automatic experiments](18-boost-firmware.md#experimental-prerelease) have separate prereleases.
 
 ## Package and container
 
@@ -80,6 +80,7 @@ request to start a separate ISP ROM. Its code is absent from both packages. We c
 verify the erase order or infer that a failed update leaves a working boot image.
 
 The zero-filled MCM105 range at `0x1FBCB8` lies inside the embedded USB program.
-Do not place scaler code there. The [current candidate](18-boost-firmware.md) stays
-within `drv_Scaler_ModeSel`. It uses the [working control](17-boost-copy.md) in
-block 9 at `0x24`. No custom firmware was flashed.
+Do not place scaler code there. The [automatic builds](18-boost-firmware.md) stay
+within `drv_Scaler_ModeSel`. The [MCM103 switch](20-osd-toggle.md) also changes
+menu drawing and input handling. Only the switch has a
+[successful hardware installation](22-osd-hardware.md).

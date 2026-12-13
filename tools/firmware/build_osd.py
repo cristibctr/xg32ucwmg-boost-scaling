@@ -1,4 +1,4 @@
-"""Offline only. Reproduce the XG32UCWMG MCM103 Gaming switch candidate.
+"""Reproduce the XG32UCWMG MCM103 Gaming switch offline. No device access.
 Supply the original ASUS USB container. Without flags, verify in memory.
 """
 import argparse
@@ -14,8 +14,8 @@ import boost_firmware as bf
 from nvtsc_img import NvtscImage
 from package_candidates import archive_bytes, checksum
 
-VERSION = "v0.2.0-alpha.1"
-NAME = "XG32UCWMG-MCM103-integer-osd.candidate"
+VERSION = "v0.2.0-alpha.2"
+NAME = "XG32UCWMG.bin"
 ARCHIVE = f"XG32UCWMG-MCM103-integer-osd-{VERSION}-EXPERIMENTAL.zip"
 LABEL = b"\x0fInteger Scaling"
 EXPECTED = "8f5ad4632b9c23272c619d0e5efc69c4b17ce875d636c33cb96dc7067ee54f94"
@@ -279,29 +279,38 @@ def make(source):
 def package(source):
     """Rebuild the OSD prerelease. Do not mix it with the automatic builds."""
     data = make(source)
-    warning = f"""EXPERIMENTAL - OFFLINE RESEARCH ONLY - DO NOT FLASH
+    docs = f"https://github.com/cristibctr/xg32ucwmg-boost-scaling/blob/{VERSION}/docs"
+    warning = f"""EXPERIMENTAL - ASUS XG32UCWMG ONLY - MCM103
 
-ASUS XG32UCWMG only. MCM103 base. Unofficial OSD build {VERSION}.
-The XG32UCWG is a different model. No ASUS or Novatek endorsement.
-This build has never run on a monitor. A boot failure may require
-board repair. No recovery procedure has been verified for that case.
-Keep this archive and the extracted files off update media.
+Unofficial Integer Scaling switch {VERSION}. One monitor tested.
+An update can leave the monitor unusable. There is no verified emergency
+restore or rollback. This file is a scaler update, not a backup.
+DO NOT FLASH on the XG32UCWG, MCM105 or any other model or version.
+ASUS and Novatek have not endorsed this project.
 
-{NAME} is a complete modified scaler update container.
-It contains no unit-specific flash backup. Do not rename it for an updater.
+The firmware bytes match the OSD v0.2.0-alpha.1 image used in the test.
+If the switch already works, no update is needed.
 
-In emulation, Gaming > Integer Scaling controls horizontal copying for
-1920 x 1080 to 3840 x 1080 with Frame Rate Boost on. It does not enable
-copying automatically. It does not save the choice across power cycles.
-The original automatic build is a separate experiment.
+Read the complete guide before you connect a USB drive to the monitor.
+{docs}/install.md
+
+Check System Setup > Information. Check the SHA-256 below. Only
+{NAME} goes in the root of a FAT32 drive. Keep all other files,
+including this ZIP, off the drive. Never interrupt an update or remove
+power or the drive while an update is in progress.
+
+With Frame Rate Boost on, use 1920 x 1080 at 480 Hz over DisplayPort.
+Open Gaming > Integer Scaling. On copies each source column twice.
+Off restores the factory scaling method. The patch saves no preference.
 
 Original USB image SHA-256
 {SOURCE}
-Modified container SHA-256 ({len(data)} bytes)
+{NAME} SHA-256 ({len(data)} bytes)
 {EXPECTED}
 
-Reproduction, tests and limitations
-https://github.com/cristibctr/xg32ucwmg-boost-scaling/blob/{VERSION}/docs/20-osd-toggle.md
+Hardware report and build instructions
+{docs}/22-osd-hardware.md
+{docs}/20-osd-toggle.md
 """
     archive = archive_bytes({
         "READ-ME-FIRST.txt": warning.encode("ascii"),
@@ -337,9 +346,10 @@ def main():
                 file.write(blob)
             check(path.read_bytes() == blob, "Archive readback mismatch")
         print(assets["SHA256SUMS.txt"].decode("ascii").strip())
-    print(f"{NAME}  {len(artifact)} bytes  SHA256 {sha(artifact)}")
+    file = args.verify or args.output
+    print(f"{file.name if file else NAME}  {len(artifact)} bytes  SHA256 {sha(artifact)}")
     print(f"Record 5 {checked.chunks[5].csum:04X}  CHK {bf.check_image_sum(checked):04X}")
-    print("Offline experimental image. Boot, recovery and physical OSD untested.")
+    print("Experimental OSD image. One monitor tested. Recovery remains unverified.")
 
 
 if __name__ == "__main__":

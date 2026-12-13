@@ -1,13 +1,13 @@
-# 18 — Firmware candidate for 1080p Boost
+# 18 · Automatic scaling experiments for MCM103 and MCM105
 
 This report covers the **automatic** builds in v0.1.0-alpha.1. The separate
 [MCM103 OSD switch](20-osd-toggle.md) has its own files, checksums and test results.
 Use the matching verifier for each build.
 
-**Offline only. No custom firmware was installed.** The live fix uses
-[one register](17-boost-copy.md). It survived mode changes. Its state after
-power loss is unknown. The candidate would apply the setting during mode
-selection with no serial cable. It has never been tested on hardware.
+**Neither automatic build has run on hardware.** These builds apply the
+[copy setting](17-boost-copy.md) during mode selection. The
+[successful hardware installation](22-osd-hardware.md) used the manual
+MCM103 switch. It has different code and a different hash.
 
 The external USB port supports the normal [ASUS update process](https://www.asus.com/support/faq/1041883/).
 We reached the [update screen without a video signal](19-usb-recovery.md)
@@ -18,8 +18,8 @@ this unit. The tests below cannot support a 95% success estimate.
 
 > [!WARNING]
 > [v0.1.0-alpha.1](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.1.0-alpha.1)
-> is for offline analysis only. **Do not flash these images.** No modified
-> build has run on a monitor. A failure could prevent the monitor from
+> is for offline analysis only. **Do not flash these images.**
+> A failure could prevent the monitor from
 > starting. [Recovery after a failed boot](19-usb-recovery.md) is unverified.
 > These are for the XG32UCWMG only. The XG32UCWG is a different model.
 
@@ -56,7 +56,7 @@ python -I tools/firmware/package_candidates.py ASUS_XG32UCWMG_MCM103.zip ASUS_XG
 
 ## What changes
 
-The test unit runs MCM103. Two reads of each [sampled area](../data/logs/mcm103_runtime_20261213.csv)
+The test unit ran stock MCM103 during the UART tests. Two reads of each [sampled area](../data/logs/mcm103_runtime_20261213.csv)
 matched each other. Eight byte ranges matched the ASUS package, including
 the mode function, its caller and the USB checksum code. The running `CHK`
 block differed at offsets 23 through 31. Memory reads cannot reconstruct U8.
@@ -123,8 +123,9 @@ It uses the embedded value. The filename calculation appears in diagnostic outpu
 The MCM103 USB file has 17,536 trailing `FF` bytes. With them the original
 file gives `0E67` instead of `D2E7` in this routine. The candidate omits
 only that trailer, ends at `32BB80` and gives `D22E`. Appending it again
-gives `0DAE` and a rejection. MCM105 has no such trailer. We did not change
-the ASUS files or test a vendor update on the device.
+gives `0DAE` and a rejection. MCM105 has no such trailer.
+The [later ASUS MCM103 reinstall attempt](22-osd-hardware.md#earlier-stock-mcm103-attempts)
+had an unknown outcome.
 
 ## Why a flash remains uncertain
 
@@ -173,21 +174,17 @@ for GET DD, GET 10 and SET DD were all zero on both regions and eight modeled
 ports. All seeded test replies passed. No tested path started the USB loader.
 A separate hardware recovery feature could exist.
 
-## Next hardware test
+## Recovery evidence still needed
 
-Keep the original chip intact. A repair shop can obtain two independent
-reads of the [U8 device](../photos/teardown/09-mainboard-bottom-spi-flash.jpg)
-and prove a restore on a matching spare. The [backup checker](../tools/firmware/check_u8_backup.py)
+Two independent reads of the [U8 device](../photos/teardown/09-mainboard-bottom-spi-flash.jpg)
+could establish a baseline for recovery. The [backup checker](../tools/firmware/check_u8_backup.py)
 checks the 16 MiB arrays, markers, address table, model and stock code.
 It cannot verify physical recovery or the chip settings outside the array.
 Keep unit-specific data private. Never use a package or reconstructed flash
 layout as a complete backup.
 
-Use a recoverable test board for the first hardware test. Verify a stock boot,
-a cold start without a video source, 1080p at 480 Hz, 4K at 240 Hz, the
-return to Boost, a power cycle and restoration of the original firmware.
-Check both halves with the [column test](../tools/column-test.html).
-A successful trial on a spare reduces uncertainty but gives no fleet failure rate.
+A restore on a matching unit would provide direct recovery evidence.
+The OSD installation does not establish recovery or a failure rate for any build.
 
 ## Reproduce offline
 

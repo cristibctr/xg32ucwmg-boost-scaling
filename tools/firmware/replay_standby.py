@@ -11,7 +11,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from boost_firmware import build, verify
+import boost_firmware as bf
+import build_osd as osd
 from nvtsc_img import NvtscImage
 
 
@@ -24,8 +25,12 @@ EMU = {
 }
 
 
-def run(original, candidate, sources):
-    release = verify(original, candidate)
+def run(original, candidate, sources, *, menu=False):
+    if menu:
+        osd.verify(original, candidate)
+        release = bf.MCM103
+    else:
+        release = bf.verify(original, candidate)
     image = NvtscImage(candidate)
     # The sender copies 36 bytes, then two 12-byte runtime buffers.
     # Use zero for the latter. replay_recovery.py checks the SPARC sender.
@@ -67,10 +72,12 @@ def main():
     parser.add_argument("original", type=Path)
     parser.add_argument("emu8051", type=Path)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--osd", action="store_true", help="use the MCM103 switch instead of automatic scaling")
     args = parser.parse_args()
     stock = args.original.read_bytes()
+    build = osd.make if args.osd else bf.build
     candidate = args.candidate.read_bytes() if args.candidate else build(stock)
-    run(stock, candidate, args.emu8051)
+    run(stock, candidate, args.emu8051, menu=args.osd)
 
 
 if __name__ == "__main__":

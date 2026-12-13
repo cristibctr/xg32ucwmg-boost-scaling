@@ -1,9 +1,25 @@
 # 10 – Tools and reproduction
 
+## OSD switch
+
+The [USB guide](install.md) covers the working MCM103 image. The menu
+requires no PC tool. Use the [build and test commands](20-osd-toggle.md#reproduce-the-build)
+to verify the file offline.
+
+| Tool in `tools/firmware/` | Purpose |
+|---|---|
+| [build_osd.py](../tools/firmware/build_osd.py) | Build, verify or package the exact OSD firmware. |
+| [check_mcm103_media.ps1](../tools/firmware/check_mcm103_media.ps1) | Check a USB drive on Windows. Use `-Build OSD` for the switch. |
+| [replay_osd.py](../tools/firmware/replay_osd.py) | Test the menu, joystick, mode selection, display setup and checksum. |
+| [replay_mcm103_control.py](../tools/firmware/replay_mcm103_control.py) | Test startup and mode reports in QEMU. Use `--osd` for the switch. |
+| [replay_mcm103_media.py](../tools/firmware/replay_mcm103_media.py) | Test FAT32 file selection and the updater checks. Use `--osd` for the switch. |
+| [replay_standby.py](../tools/firmware/replay_standby.py) | Test startup, wake inputs and USB staging in emu8051. Use `--osd` for the switch. |
+
 ## Pixel copying at 480 Hz
 
-Start with [the setup and measurements](17-boost-copy.md). No pattern server is needed
-for these tools. All commands start from the repository root.
+The following tools cover [the original UART experiment](17-boost-copy.md).
+Only the first command in this table runs without a connected UART.
+All commands start from the repository root.
 
 | Command | Purpose |
 |---|---|
@@ -94,7 +110,6 @@ Config syntax for `uart_cmp.py`:
 | `tools/firmware/replay_leon2.py` | Compare eleven banks in QEMU with the original clock and logging functions. |
 | `tools/firmware/replay_display.py` | Check MCM103 receiver, aspect, capture, scaler and output stages against the saved cases and non-Boost controls. |
 | `tools/firmware/replay_update_sum.py` | Run the scaler checksum routine against stock, modified and damaged input. |
-| `tools/firmware/replay_standby.py` | Run the boot, standby and USB programs in emu8051, including wake inputs, file layouts and staging. |
 | `tools/firmware/replay_recovery.py` | Check the [USB shortcut](19-usb-recovery.md), display task order and USB device status under Unicorn. |
 | `tools/firmware/check_usb_layout.py` | Read the hash and cluster map of a known candidate on Windows. Does not prepare media. |
 | `tools/firmware/check_u8_backup.py` | Compare two independent U8 files and an optional restore readback. |
@@ -111,7 +126,8 @@ The [column test](../tools/column-test.html) adds gray and red reference strips.
 `sweep.html`, `vpat.html`, `htest.html`, `sbs.html`, `calib.html`, `calib_vh.html`, `calib_leak.html` and
 `calib_modes.html` are the earlier static or clock-synced patterns. `screen.html` supersedes them for automated work.
 
-## Choosing a candidate
+## Earlier sharpness experiments
 
 The original `0x82` setting gave a low black/white counter reading. The extra gray tests favoured `0x69` on
-the counter metric. The [new comparison](11-boost-audit.md) explains the limits of both results.
+the counter metric. The [comparison](11-boost-audit.md) explains the limits of both results.
+The working switch uses [register `0x24`](17-boost-copy.md) and leaves `0x20` alone.

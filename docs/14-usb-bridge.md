@@ -1,5 +1,8 @@
 # Can the USB hub read block 9?
 
+This study concerns direct register access. The [working USB installation](22-osd-hardware.md)
+uses the monitor's firmware loader to add a menu control.
+
 **No verified route to F0 or F2 through FB was found.** The ASUS updater uses the
 USB hub to reach the USB-C power delivery (PD) controller. The scaler also starts requests to that
 controller. To read a scaler register over this link, the scaler would have to accept

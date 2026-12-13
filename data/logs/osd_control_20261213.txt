@@ -1,0 +1,11 @@
+MCM103 SHA-256 8f5ad4632b9c23272c619d0e5efc69c4b17ce875d636c33cb96dc7067ee54f94
+PASS. Both DDR timeout controls reached the same wait loop.
+PASS. no signal | cycles 1000 | control transitions [(1, 0)] | trace observer True
+PASS. fresh receiver reports | cycles 1000 | control transitions [(1, 0)] | trace observer False
+PASS. fresh receiver reports | cycles 1000 | control transitions [(1, 0)] | trace observer True
+PASS. retained receiver state None | cycles 1000 | control transitions [(1, 0)] | trace observer True
+PASS. retained receiver state 16 | cycles 1000 | control transitions [(1, 0)] | trace observer True
+PASS. start 4K with copy on | cycles 1000 | control transitions [(1, 0)] | trace observer True
+PASS. Boost with copy on | cycles 1000 | control transitions [(1, 0), (101, 2)] | trace observer True
+PASS. unknown control | cycles 1000 | control transitions [(1, 0), (101, 6)] | trace observer True
+Comparison only. Simulated hardware, no ISP ROM, flash, optical or recovery test.

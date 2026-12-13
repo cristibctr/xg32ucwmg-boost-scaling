@@ -1,4 +1,8 @@
-# 01 – The problem
+# 01 · Why 1080p looked soft at 480 Hz
+
+The [Integer Scaling switch](../README.md) now works on one XG32UCWMG
+with MCM103. These photographs and observations describe the original
+problem. The [first installation](22-osd-hardware.md) came later.
 
 ## The monitor
 
@@ -9,7 +13,7 @@
 - **Scaler:** Novatek **NT68575**. The firmware string `Scaler NT68575` and the ASUS updater's Novatek plug-in
   identify it; the chip itself is under a heatsink. The firmware is SPARC (Leon2M + Leon2S cores) plus an 8051 standby
   controller, packed in a Novatek `NVTSC_IMG` container.
-- **Firmware tested:** MCM103 and MCM105 (MCM105 released 13 May 2026; its notes mention no scaling change).
+- We analyzed MCM103 and MCM105. Only the MCM103 OSD build ran on the test monitor.
 
 Since 1920 × 2 = 3840 and 1080 × 2 = 2160, Boost is an exact 2× scale. The ideal result is **integer scaling** (also
 called nearest-neighbour or pixel doubling): every source pixel becomes a crisp 2 × 2 block of physical pixels, and the
@@ -17,10 +21,10 @@ image looks exactly like a native 1080p panel of the same size.
 
 ## What actually happens
 
-Vertically, Boost behaves exactly like that. Horizontally, it doesn't.
+In factory Boost, horizontal and vertical lines behave differently.
 
-- **Horizontal lines** (1 px tall, alternating rows) look perfect: each becomes exactly 2 physical rows, with no
-  grey in between.
+- **Horizontal lines** look sharp. The evidence supports [row pairing](06-root-cause.md)
+  in the panel. We did not measure the panel drive directly.
 - **Vertical lines** (1 px wide, alternating columns) are blended. A single white column on black becomes **two bright
   physical columns with a dimmer column on each side**, a four-column footprint instead of two.
 
@@ -36,13 +40,12 @@ combines many pixels into one reading. See the [optical test](11-boost-audit.md)
 Desktop text and pixel-art games at 1080p/480 Hz therefore look slightly soft, like a 1080p image upscaled by a
 video player rather than shown on a native 1080p panel.
 
-## Constraints this investigation worked under
+## Test conditions
 
 - **The input must be 1920 × 1080.** A 3840-wide input (GPU doing the horizontal doubling) doesn't count as a fix,
   and neither does running 4K 240 Hz with GPU integer scaling. The goal was 1080p at 480 Hz, pixel-perfect.
-- **No SPI flash programmer** was available. Flashing modified firmware therefore had a real brick risk.
-  - Nothing was flashed.
-  - A modified-firmware "approximation" patch was considered and declined.
+- **No SPI programmer** or verified backup was available. The early tests used only
+  live registers. The later USB test carried a risk of permanent failure.
 - **Panel-safety red zone.** No writes to anything that could plausibly touch OLED power, brightness limiting (ABL),
   burn-in protection, Vcom, PLLs or DDR configuration.
 - **Logic-level only wiring.** The debug-header connection used a 3.3 V USB-UART adapter, GND + TX + RX only.
@@ -67,5 +70,7 @@ video player rather than shown on a native 1080p panel.
    edge counts for 2× column copying at 480 Hz.
 6. **Firmware and recovery checks.** We built [MCM103 and MCM105 candidates](18-boost-firmware.md)
    for offline tests. On the assembled MCM103 monitor, we reached the normal
-   [USB update screen with no video input](19-usb-recovery.md). We used no
-   update file. Recovery from a failed boot is still unverified.
+   [USB update screen with no video input](19-usb-recovery.md) and no drive.
+7. **14 December.** The [MCM103 OSD switch](20-osd-toggle.md) worked on the
+   assembled monitor after a USB update and AC restart. The PC still sent
+   1920 × 1080 at 480 Hz. [Emergency recovery](19-usb-recovery.md) remains unverified.

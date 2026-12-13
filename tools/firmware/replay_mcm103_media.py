@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE
 sys.path.insert(0, str(TOOLS))
 import boost_firmware as bf
+import build_osd as osd
 from nvtsc_img import NvtscImage
 from boost_firmware import CHECK
 from replay_standby import EMU
@@ -304,7 +305,7 @@ def exercise(stock, auto):
     )
 
 
-def stock_return(stock, auto, package):
+def stock_return(stock, modified, package, label):
     """Compare both normal, operational updaters with the original ASUS files."""
     global original
     assert (
@@ -323,7 +324,7 @@ def stock_return(stock, auto, package):
     )
     stock105 = sim / "stock105.dat"
     stock105.write_bytes(data)
-    for build, program in [("ASUS", stock.read_bytes()), ("automatic", auto)]:
+    for build, program in [("ASUS", stock.read_bytes()), (label, modified)]:
         original = NvtscImage(program)
         assert original.chunks[2].payload == (sim / "usb.raw").read_bytes()
         for path, release, expected in [
@@ -351,8 +352,9 @@ def main():
     p.add_argument(
         "--candidate",
         type=Path,
-        help="verify the automatic prerelease or rebuild from stock",
+        help="verify a prerelease or rebuild from stock",
     )
+    p.add_argument("--osd", action="store_true", help="test the manual switch")
     p.add_argument(
         "--asus105",
         type=Path,
@@ -361,9 +363,13 @@ def main():
     args = p.parse_args()
     stock = args.stock.resolve(strict=True)
     data = stock.read_bytes()
-    auto = args.candidate.read_bytes() if args.candidate else bf.build(data)
-    assert bf.verify(data, auto) == bf.MCM103
-    print("MCM103 automatic build SHA-256", sha256(auto).hexdigest())
+    build, label = (osd.make, "OSD") if args.osd else (bf.build, "automatic")
+    modified = args.candidate.read_bytes() if args.candidate else build(data)
+    if args.osd:
+        osd.verify(data, modified)
+    else:
+        assert bf.verify(data, modified) == bf.MCM103
+    print(f"MCM103 {label} build SHA-256", sha256(modified).hexdigest())
     original = NvtscImage(data)
     emu = args.emu8051.resolve(strict=True)
     for name, digest in EMU.items():
@@ -373,8 +379,8 @@ def main():
         )
     with tempfile.TemporaryDirectory() as tmp:
         sim = Path(tmp)
-        candidate_path = sim / "automatic.candidate"
-        candidate_path.write_bytes(auto)
+        candidate_path = sim / f"{label}.candidate"
+        candidate_path.write_bytes(modified)
         (sim / "usb.raw").write_bytes(original.chunks[2].payload)
         subprocess.run(
             [
@@ -394,9 +400,15 @@ def main():
             cwd=emu,
             check=True,
         )
-        exercise(stock, auto)
+        exercise(stock, modified)
+        if args.osd:
+            original = NvtscImage(modified)
+            for port in (0, 1):
+                result = preflight(modified, ["XG32UCWMG.bin"], port=port)
+                assert result[2:] == (0xD150, 0xD150, 2)
+                print(f"PASS. OSD checker, OSD file, port {port}. Sum D150. Result 2.")
         if args.asus105:
-            stock_return(stock, auto, args.asus105)
+            stock_return(stock, modified, args.asus105, label)
 
 
 if __name__ == "__main__":

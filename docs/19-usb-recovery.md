@@ -2,12 +2,16 @@
 
 **The normal update screen works without video on the XG32UCWMG with MCM103.**
 Both USB paths that we found need the main program. We found no verified way
-to restore a monitor if that program cannot start. Leave the case closed.
-Keep the [test firmware](18-boost-firmware.md) off installation media.
+to restore a monitor if that program cannot start.
+
+The [OSD installation](22-osd-hardware.md) succeeded with an active DisplayPort
+signal and a functioning main program. That test did not simulate a failed boot.
+Use the [installation guide](install.md) for the ordinary update procedure.
+Keep the [automatic builds](18-boost-firmware.md) off installation media.
 
 ## What worked on 13 December 2026
 
-One assembled monitor. No UART. The monitor's USB-A ports were empty.
+This earlier test used one assembled monitor without UART. The USB-A ports were empty.
 The USB cable to the PC and the mains supply stayed connected. We did not
 do a factory reset, load a file, force a boot failure or flash firmware.
 

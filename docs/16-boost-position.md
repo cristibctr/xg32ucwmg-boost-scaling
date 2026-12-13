@@ -8,7 +8,8 @@ The line readings then match the original blur signature. The later
 The tests used one XG32UCWMG on 13 December 2026. Windows reported
 1920 × 1080 at 480 Hz over DisplayPort. The block 9 dimensions were
 1920 × 1080 in and 3840 × 1080 out throughout the recorded pattern tests.
-The UART gave access to the scaler. No firmware was flashed.
+The position tests used UART on stock firmware. The [later OSD installation](22-osd-hardware.md)
+left the position controls unchanged.
 
 ## What each field appears to control
 

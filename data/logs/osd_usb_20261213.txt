@@ -1,0 +1,21 @@
+ LBA 0 LBA 32
+FS 0 FAT 6876 DATA 65536 root 2 spc 64
+ LBA 65568
+Read name ASUS103
+ LBA 65568
+Read name System Volume Information
+ LBA 65568
+Read name XG32UCWMG.bin
+
+status 96 name XG32UCWMG.bin
+584733325543574d472e62696e0000000000000000000000000000000000000000000000000000000000
+ LBA 65568 LBA 6908
+status 97 file 6 len 3324800 staged 32 seen 3342336 blocks 17
+staged equal through 3324800. sum d150
+ 5a 0032bb80 5b 00000000
+
+MCM103 0 PASS. Checksum D150. Result 2.
+MCM103 1 PASS. Checksum D150. Result 2.
+OSD 0 PASS. Checksum D150. Result 2.
+OSD 1 PASS. Checksum D150. Result 2.
+Only simulated hardware responses, no programming or recovery test.

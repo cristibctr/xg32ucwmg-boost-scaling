@@ -131,3 +131,9 @@ The [five pairs](16-boost-position.md) change horizontal position. Setting the r
 step alone left the blur. With normal positioning and `20=80`, changing `24` from
 `00` to `02` gave exact binary edge counts. The [repeat tests](17-boost-copy.md)
 include an undo, a fresh application and a check on six boundaries.
+
+## J. USB installation and menu switch (14 Dec)
+
+The [OSD firmware](20-osd-toggle.md) added a control for `24` to the Gaming
+menu. After a USB update and AC restart, the owner confirmed the switch and
+integer scaling at 1080p. See the [hardware record](22-osd-hardware.md).

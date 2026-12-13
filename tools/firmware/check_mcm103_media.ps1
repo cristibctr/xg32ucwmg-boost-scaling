@@ -1,13 +1,20 @@
-# Windows read-only media check for the automatic MCM103 prerelease only.
+# Read-only media check. Specify -Build OSD for the menu switch.
 # No raw disk handle, writes, volume changes or monitor access.
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidatePattern('^[A-Za-z]$')][string]$Letter)
+param(
+    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z]$')][string]$Letter,
+    [ValidateSet('OSD', 'Automatic')][string]$Build = 'Automatic'
+)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $Letter = $Letter.ToUpperInvariant()
 $root = $Letter + ':\'
 $expectedName = 'XG32UCWMG.bin'
-$expectedHash = '6928011f175d6a52ef2bb89405850a0226f67a451ab93da9e3e095f684d370b1'
+$expectedHash = if ($Build -eq 'OSD') {
+    '8f5ad4632b9c23272c619d0e5efc69c4b17ce875d636c33cb96dc7067ee54f94'
+} else {
+    '6928011f175d6a52ef2bb89405850a0226f67a451ab93da9e3e095f684d370b1'
+}
 $issues = [System.Collections.Generic.List[string]]::new()
 try {
     $part = Get-Partition -DriveLetter $Letter
@@ -47,12 +54,12 @@ try {
             throw 'Unexpected file type or length.'
         }
         if ((Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne $expectedHash) {
-            throw 'The file does not match the automatic MCM103 prerelease.'
+            throw "The file does not match the MCM103 $Build prerelease."
         }
         $tool = Join-Path $PSScriptRoot 'check_usb_layout.py'
         $map = @(& py -3.12 -I -B $tool $item.FullName)
         if ($LASTEXITCODE -ne 0) { throw 'Could not verify the file allocation map.' }
-        if ($map.Count -lt 1 -or $map[0] -notlike 'MCM103 hash matches.*') { throw 'The version changed during the check.' }
+        if ($map.Count -lt 1 -or $map[0] -notlike "MCM103 $Build hash matches.*") { throw 'The version changed during the check.' }
         Write-Output $map[0]
         $again = Get-Partition -DriveLetter $Letter | Get-Disk
         $after = @(Get-ChildItem -LiteralPath $root -Force | Where-Object {
@@ -71,5 +78,9 @@ if ($issues.Count) {
     $issues | ForEach-Object { Write-Output ('STOP. ' + $_) }
     exit 1
 }
-Write-Output 'Media checks only. Programming, startup and recovery remain unverified. Do not flash.'
+if ($Build -eq 'OSD') {
+    Write-Output 'PASS. MCM103 OSD file and layout only. Check the monitor model and version separately. Recovery is unverified.'
+} else {
+    Write-Output 'Automatic build. Media checks only. Do not flash.'
+}
 exit 0
