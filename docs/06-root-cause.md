@@ -4,7 +4,7 @@
 
 ```
 GPU 1920×1080 ──► NT68575 scaler ──────────────────────────► LG panel / T-CON ─────────────► 3840×2160 pixels
-                  block 9: 1920 → 3840 columns (BLENDED)      1080 rows → 2160 rows (inferred)
+                  block 9: 1920 → 3840 columns                1080 rows → 2160 rows (inferred)
                   rows stay 1080                              each row driven onto 2 physical rows
 ```
 
@@ -21,7 +21,11 @@ GPU 1920×1080 ──► NT68575 scaler ─────────────�
 - The 1080-line timing and the horizontal-line test support this explanation. The panel drive was not probed.
   A zero reading on the counter alone cannot prove exact duplication.
 
-### Horizontal: done by the scaler, interpolated
+### Horizontal scaling in block 9
+
+With `0x24 = 0x02`, the [live measurements](17-boost-copy.md) support copying each
+source column twice. This leaves the normal position mapping and sharpness settings
+in place. The model below describes the factory setting `0x24 = 0x00`.
 
 The firmware's panel timing tables (`0x1F04DE` / `0x1F7FF8`) have only **3840-wide** entries: 3840 × 2160 (three
 variants) and 3840 × 1080. The panel always receives full 3840-column rows. Within a row, every column has its own
@@ -69,6 +73,6 @@ That condition forces a period of two. It cannot give arbitrary duplicated image
 
 ## What remains open
 
-The [firmware replay and sweep audit](11-boost-audit.md) found an incorrect bank assignment and changes
-that persisted across tests. The evidence supports horizontal scaling inside the monitor. It does not settle
-the exact weights or exclude a programmable mode.
+The digital tests do not establish the factory filter weights, the optical output
+on each side of the panel or the effect of the control on all color levels.
+The [new measurements](17-boost-copy.md) show how we checked sample selection.

@@ -1,15 +1,30 @@
 # 10 – Tools and reproduction
 
-Start with the [offline review](11-boost-audit.md) and [column test](../tools/column-test.html).
-Neither needs a serial connection. The Windows bench uses Python 3 (`pip install pyserial`) and PowerShell 7.
-The UART scripts expect the Leon2M console on a COM port (examples use `COM4`).
+## Pixel copying at 480 Hz
+
+Start with [the setup and measurements](17-boost-copy.md). No pattern server is needed
+for these tools. All commands start from the repository root.
+
+| Command | Purpose |
+|---|---|
+| `python tools/check_copy.py` | Replay saved results without a monitor |
+| `py -3.12 -I -B tools/boost_copy.py` | Read the setting on COM4 |
+| `py -3.12 -I -B tools/boost_copy.py enable` | **Writes** block 9 register 24 in Boost |
+| `py -3.12 -I -B tools/check_copy.py --live` | Show test patterns and read the counters |
+| `py -3.12 -I -B tools/boost_copy.py restore` | **Writes** the factory value in Boost or native 4K at 240 Hz |
+
+## Earlier experiments
+
+The [offline review](11-boost-audit.md) and [column test](../tools/column-test.html)
+need no serial connection. The earlier Windows bench uses Python 3 (`pip install pyserial`)
+and PowerShell 7. These scripts expect the Leon2M console on a COM port.
 
 > ⚠️ Scripts marked **WRITES** change live scaler registers. Some writes can take effect only after a later
 > write. Readback and a refresh-rate change cannot guarantee restoration. A bad write can blank or garble the picture. Don't point
 > them at unknown address ranges. In particular, never write to `0xD00x` blocks, which may feed OLED
 > brightness/protection.
 
-## Setup
+## Earlier bench setup
 
 1. **Wire the console:** J29 pin 1 = RX, pin 3 = TX, pin 9/10 = GND, 3.3 V logic, 115200 8N1 (see
    [02](02-hardware-and-console.md)).

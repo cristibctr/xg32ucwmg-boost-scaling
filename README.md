@@ -1,35 +1,39 @@
-# ASUS XG32UCWMG · Horizontal blur at 1080p and 480 Hz
+# ASUS XG32UCWMG · Integer scaling at 1080p and 480 Hz
 
-An investigation of the horizontal blur in the 1920 × 1080 / 480 Hz "Boost" (dual-mode) setting of the ASUS XG32UCWMG
-(Novatek NT68575 scaler, LG Display 31.5" WOLED panel). It covers firmware reverse engineering, opening the monitor,
-getting a live debug console on the scaler, and several thousand automated register experiments.
+**Block 9 register `0x24 = 0x02` selects horizontal pixel copying on the test unit.**
+The PC still sends 1920 × 1080 at 480 Hz over DisplayPort. The Novatek NT68575
+outputs 3840 × 1080. The evidence supports row pairing in the panel.
 
-## Findings
+In the [live tests](docs/17-boost-copy.md), all nine black and white patterns gave the
+expected edge counts. A [line scan](data/logs/columns_20261213.csv) checked all 960
+source columns in the measured half. Six gray and color boundaries changed at the
+same sample position. The counters cover the left half of the image. We have no macro
+photo of the new setting or direct measurement of the panel drive.
 
-**No tested setting has shown exact pixel doubling at 480 Hz.**
-The [live tests on 13 December](docs/16-boost-position.md) identified a way to set the
-horizontal step to exactly half an input column. The line readings still matched the original blur signature.
+## Use the setting
 
-- The monitor accepts 1920 × 1080 in Boost mode. Block 9 takes 1920 columns and produces 3840.
-  It keeps 1080 rows. The photos and line tests support vertical row pairing inside the panel.
-- A single bright column spreads across several physical columns. A centre-aligned linear blend fits the
-  shape. The exact weights remain unmeasured.
-- The firmware uses selector 8 to write to banks 0 through 7. The startup call previously attributed to
-  block 9 does **not** set its sharpness byte.
-- The sweep left 34 changed bytes after failed hold checks. This includes both output width fields.
-  The old results cannot exclude a control that needs two writes.
-- On five extra gray pairs, register `0x20 = 0x69` gave a mean vertical/horizontal counter mismatch of
-  **5.95%**, compared with **43.90%** for the previous black/white candidate `0x82`. The counter cannot
-  measure individual columns. Neither setting is a verified fix.
-- The new measurements fit two horizontal sections. F2 and F6 set their starting steps,
-  F4 and F8 change the steps along a row, and FA sets the boundary. With F0 enabled and
-  all five pairs zero, the scaler raised a buffer flag. The [earlier F0 comparison](docs/13-f0-limits.md)
-  did not check this flag.
-- The [USB bridge trace](docs/14-usb-bridge.md) shows that the scaler initiates transfers to the
-  USB-C power controller. No verified USB or DisplayPort route to block 9 was found.
+These Windows controls require the connected **J29 UART** on COM4, the tested FTDI
+adapter, Python 3.12 and pyserial. No firmware update or background program is needed.
+Use them only with the tested monitor and connection.
 
-[Download or open the local column test](tools/column-test.html) to check the panel with a macro camera.
-It needs no serial connection. For offline analysis run `python tools/audit_boost.py`.
+1. Select Frame Rate Boost and 1920 × 1080 at 480 Hz. The tests used VividPixel 50.
+2. Run [Enable Integer Scaling](Enable%20Integer%20Scaling.cmd). It changes one live register.
+3. Run [Check Integer Scaling](Check%20Integer%20Scaling.cmd) for a read-only test.
+   It shows patterns for about ten seconds. Press Esc to stop.
+4. To undo, run [Restore Factory Scaling](Restore%20Factory%20Scaling.cmd).
+   This restores only the interpolation control.
+
+The setting survived a switch to 4K at 240 Hz and back. **It also stays set in 4K.**
+Use Restore for factory processing there. If a reset clears the setting, run Enable again
+in Boost. Persistence after power loss is untested. No USB or DisplayPort control path
+to this register has been verified.
+
+## Reproduce the result offline
+
+Run `python tools/check_copy.py` to analyze the [recorded samples](data/logs/copy_20261213.csv).
+See [the measurements](docs/17-boost-copy.md) for the controls, the rejected runs and the limits.
+The [column test](tools/column-test.html) provides a pattern for an optical check.
+The other reports cover firmware analysis, the UART connection and earlier experiments.
 
 ## Documentation
 
@@ -51,13 +55,16 @@ It needs no serial connection. For offline analysis run `python tools/audit_boos
 | [14 – Can the USB hub read block 9?](docs/14-usb-bridge.md) | Power controller, DDC pin assignments and offline transfer tests |
 | [15 – NT68575 external diagnostics](docs/15-external-diagnostics.md) | Scaler labels, shared updater library, service tools and vendor contacts |
 | [16 – Horizontal position at 480 Hz](docs/16-boost-position.md) | F0 and five pairs, buffer status, edge positions and exact 2× step tests |
+| [17 – Pixel copying at 480 Hz](docs/17-boost-copy.md) | Enable, check, restore and interpret the digital measurements |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout
 
 ```
-docs/                 write-up (start with 01)
+docs/                 start with 17 for the fix or 01 for the original problem
 docs/archive/         earlier reports from the firmware-only phase
+tools/boost_copy.py   guarded status, enable and restore commands
+tools/check_copy.py   offline replay or read-only live pattern test
 tools/audit_boost.py  offline analysis of the original captures
 tools/boost_position.py  offline comparison of the position model with 137 edge measurements
 tools/column-test.html   optical test with local reference levels

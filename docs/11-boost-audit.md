@@ -1,6 +1,7 @@
 # Boost mode at 1920 × 1080 and 480 Hz
 
-**No setting has demonstrated exact pixel doubling.** The previous claim of a hardware limit went beyond the evidence.
+**Update.** The later [live tests](17-boost-copy.md) identified a copy setting at `24=02`.
+The earlier captures reviewed below were insufficient to establish a hardware limit.
 Two errors changed the interpretation of the original tests. The firmware treats selector 8 as a broadcast for writes.
 The sweep could also leave a pending byte in the scaler after a failed readback check.
 

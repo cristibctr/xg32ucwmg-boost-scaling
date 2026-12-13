@@ -30,7 +30,23 @@ What this tells us:
 - The line readings differ by orientation. Several flat gray levels also read zero. A zero cannot prove that
   all columns are black or white. The 174.7 M blind test included a gray band.
 
-## The V/H test
+## Edge counts at 480 Hz
+
+The [copy tests](17-boost-copy.md) use three read-only signals. At `24=02`, black and
+white columns gave zero at `0xD0040040` and `0xD0040044`. At `0xD00400D0` the count
+equalled 1080 times the number of transitions within the first 960 source columns.
+The checker also requires a positive gray reference before and after the patterns.
+This distinguishes a correct zero from a lost signal.
+
+This rule is specific to black and white in the tested mode. Grays can give nonzero
+counts even on a flat field. A separate position test moved the sample across six
+boundaries and checked where each reading changed.
+
+## The earlier V/H test
+
+At native 4K the PC itself expanded each source pixel to a 2 × 2 square. Even with
+that known input, 40/216 stripes gave 90,565 per row in V and 121,429 in H. Equal
+readings in the two directions are an unreliable test of duplication.
 
 The comparison uses two orientations at each pair of input levels.
 

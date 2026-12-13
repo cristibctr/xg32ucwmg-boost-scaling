@@ -53,7 +53,8 @@ lists missing tests and explains the changed geometry.
 | `0x1C`/`0x1D` b0, `0x38`–`0x3D`, `0x4F` | Writable, no effect |
 | **`0x20`** | **Enhancement control** (stock `0x80`). The init call at `0x1005AC` targets banks 0 through 7 |
 | `0x21`–`0x23` | Don't hold |
-| `0x24` b0/b1, `0x26` b7 | Affect both V and H lines → 2-D enhancement, not the interpolator |
+| **`0x24`** | **`02` gives the [pixel copy response](17-boost-copy.md) with `20=80`. Factory value `00` blends columns.** |
+| `0x24` b0, `0x26` b7 | Both line orientations changed. The functions remain uncertain |
 | `0x25` = `0x3A`, `0x27` = `0x33` | Immediate hold masks `0x2F` and `0x7F`. No clear effect on the faint line pattern |
 | `0x28`–`0x2F` | Writable, no effect |
 | `0x40` b7 | Picture mute (blank) |
@@ -71,7 +72,8 @@ lists missing tests and explains the changed geometry.
 | `0xF4` and `0xF8` pairs | Change in step within each section. See the [position model](16-boost-position.md) |
 | `0xFA` pair | Boundary between the two sections. 0040 and 0080 fit 512 and 1024 output columns |
 
-No tested setting has shown exact duplication.
+The address of block 9 register `0x24` is `0xCF01F490`. Its value persisted in 4K
+and when Boost resumed. Use [the guarded tool](17-boost-copy.md) to apply or undo it.
 
 ## Register `0x20` (`0xCF01F480`)
 
@@ -99,7 +101,7 @@ touches block 9.**
 |---|---|---|---|---|---|---|---|---|---|
 | Reg `0x20` | `DF` | `DC` | `D9` | `D3` | **`80` (off)** | `C3` | `C6` | `CC` | `CF` |
 
-Below 50 it softens; above 50 it sharpens. Either way it works on the already-blended 3840-wide image.
+Below 50 it softens. Above 50 it sharpens. It works on the 3840-column image after scaling.
 
 ## Other blocks
 

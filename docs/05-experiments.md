@@ -75,7 +75,7 @@ rows and shows which changes persisted. Treat these historical results as prelim
 
 | Run | Registers | Outcome |
 |---|---|---|
-| Run 2 | `0x20`–`0x2F` | Hits only `0x20` (b2, b3, b5, b7), `0x24` (b0, b1), `0x26` b7. `0x24` and clearing `0x20` b7 also move H → 2-D enhancement |
+| Run 2 | `0x20`–`0x2F` | Hits at `0x20` (b2, b3, b5, b7), `0x24` (b0, b1), `0x26` b7. The change in H led us to dismiss `0x24` too soon |
 | Run 3 (`uart_modes2.py`) | combos | `20=02`: V/H 0.885 / 0.890, but H jumps 221.8 → 242.8 M → not a horizontal kernel |
 | Run 4 | `0x00`–`0x4F` | `0x40` b7 = mute; `0x4B` b0 changes the statistics only; several offsets skipped |
 | Run 5 | `0x50`–`0xCF` | Geometry changed during testing. The script reported restore failures or drift near `0x8E`, `0xA1` and `0xC6` |
@@ -120,12 +120,14 @@ ten other bytes. A bypass is one possible explanation. The experiment did not id
 - **Band test** ([`uart_bands.py`](../tools/uart-bench/uart_bands.py)): V/H ≈ 0.79–0.83 in every screen tenth, according to the original notes.
   The raw band measurements are missing.
 - **Flat-grey response** of the metric ([`uart_histo.py`](../tools/uart-bench/uart_histo.py),
-  [`histo_log.txt`](../data/logs/histo_log.txt)): non-monotonic, so the V/H criterion is required.
+  [`histo_log.txt`](../data/logs/histo_log.txt)) is non-monotonic. [Native tests](17-boost-copy.md) also show an orientation effect.
 - **OSD Sharpness mapping.** Read via DDC ([`ddc.ps1`](../tools/uart-bench/ddc.ps1)) and bank dumps at 0 / 50 / 100:
   it only drives post-stretch banks (see [04](04-register-map.md)).
 - **D003 step.** Halving the graphics-layer H step had no effect on the picture.
 
-## Result
+## I. Pixel copying at 480 Hz (13 Dec)
 
-No tested setting demonstrated exact duplication. The [review](11-boost-audit.md) explains the remaining
-uncertainty and gives a direct optical test.
+The [five pairs](16-boost-position.md) change horizontal position. Setting the right
+step alone left the blur. With normal positioning and `20=80`, changing `24` from
+`00` to `02` gave exact binary edge counts. The [repeat tests](17-boost-copy.md)
+include an undo, a fresh application and a check on six boundaries.

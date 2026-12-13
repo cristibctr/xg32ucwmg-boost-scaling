@@ -61,4 +61,7 @@ video player rather than shown on a native 1080p panel.
    - Built a fully automated blind measurement bench.
    - Swept individual register bits and compared the two line orientations.
 4. **Offline review.** Replayed the stock writes and identified gaps in the sweep.
-   See the [new findings](11-boost-audit.md).
+   See the [review](11-boost-audit.md).
+5. **13 December.** Measured the [two horizontal sections](16-boost-position.md).
+   With the usual mapping, [block 9 register 24](17-boost-copy.md) gave the expected
+   edge counts for 2× column copying at 480 Hz.

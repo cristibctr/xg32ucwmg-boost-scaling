@@ -2,8 +2,8 @@
 
 **The measurements fit a horizontal position control with two sections.**
 We can set a step of exactly half an input column per output column.
-The line readings then match the original blur signature. No test showed
-that the scaler copied each input column twice.
+The line readings then match the original blur signature. The later
+[copy test](17-boost-copy.md) found the interpolation control at `0x24`.
 
 The tests used one XG32UCWMG on 13 December 2026. Windows reported
 1920 × 1080 at 480 Hz over DisplayPort. The block 9 dimensions were
@@ -85,7 +85,7 @@ the median absolute error was **0.47 percentage points**. The largest was
 4.66 points at one input column. This includes the data used to derive
 the model. It is not a measure of per-pixel accuracy.
 
-## Why this does not solve the blur
+## Why the step alone leaves the blur
 
 For black and white, the table gives median counts in millions. Alternating
 lines are one pixel wide. The isolated pattern has one white line every
@@ -110,10 +110,9 @@ and 105.219 M. With two-pixel stripes they gave zero and 123.464 M.
 The counter itself can respond to orientation. These results rule out
 using a single matching pattern as proof.
 
-The remaining target is a separate control for interpolation. Keep the
-original width and verify any candidate with a [single-column test](../tools/column-test.html)
-and a macro photograph. Check for two equally bright columns with no
-dim neighbours. Repeat with gray levels to detect clipping.
+The [later test](17-boost-copy.md) uses the two sections to check interpolation
+at a single boundary. Normal use leaves F0 through FB at zero. An optical check
+with the [single-column test](../tools/column-test.html) is still useful.
 
 ## Status checks and recovery
 

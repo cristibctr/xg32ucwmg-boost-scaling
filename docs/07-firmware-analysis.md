@@ -80,5 +80,6 @@ The NT68500 family can be flashed without a programmer through the built-in USB-
 A code cave exists at VA `0x1FBCB8` (3840 zero bytes), and a hook point was identified at `0x14778C` (in the
 mode-change detector).
 
-None of this was used. No register fix was found worth making permanent, and the one candidate patch (`0x20 = 0x82` at
-init) is an approximation that was declined.
+No custom firmware was flashed. The earlier `0x20 = 0x82` patch was declined.
+The [working control](17-boost-copy.md) changes `0x24` in block 9 through UART.
+This leaves the installed firmware intact. Recovery from an unsuccessful flash is unverified.
