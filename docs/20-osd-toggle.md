@@ -6,9 +6,22 @@ packages the same firmware with an updated guide and the USB file name.
 See [installation and checks](install.md) for the monitor procedure.
 
 > [!WARNING]
-> **Experimental. XG32UCWMG on MCM103 only.** A firmware fault can prevent startup.
-> [Recovery before the main program starts](19-usb-recovery.md) is unverified.
-> Do not install on the XG32UCWG, MCM105 or another model or version.
+> **Experimental firmware. Use at your own risk.** A firmware fault can prevent
+> startup. [Recovery before the main program starts](19-usb-recovery.md) is unverified.
+
+## Compatibility
+
+We tested the USB update on one XG32UCWMG running MCM103. It may also work
+from MCM105 on the same model. Installing this image would replace MCM105
+with modified MCM103. We have not tested that downgrade on a monitor.
+
+In an [offline test](../tools/firmware/replay_update_sum.py), the stock
+XG32UCWMG MCM105 checksum routine accepted the OSD file (`D150` matched
+`D150`) and rejected a one-bit change (`D14F`). This test covers only the
+checksum. It cannot confirm installation, startup or operation.
+
+The [XG32UCWG firmware targets a different scaler](15-external-diagnostics.md#which-monitors-match).
+Compatibility with that model, other monitors and other versions is unknown.
 
 ## What the switch does
 

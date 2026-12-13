@@ -1,8 +1,14 @@
 # 09 – Other monitors and the wider picture
 
-The [hardware result](22-osd-hardware.md) applies only to the XG32UCWMG
-with MCM103. A shared panel or similar model name does not establish
-firmware compatibility. Do not try this image on another monitor.
+We tested [one XG32UCWMG with MCM103](22-osd-hardware.md).
+Compatibility with other models is unknown. **Use at your own risk.**
+
+ASUS lists different maximum refresh rates at 1080p for the
+[XG32UCWMG](https://rog.asus.com/monitors/27-to-31-5-inches/rog-strix-oled-xg32ucwmg/spec/)
+(480 Hz) and the [XG32UCWG](https://rog.asus.com/monitors/27-to-31-5-inches/rog-strix-oled-xg32ucwg/spec/)
+(330 Hz). Their [firmware files](15-external-diagnostics.md#which-monitors-match)
+also identify different scalers, NT68575 and NT68507 respectively.
+For an XG32UCWMG running MCM105, see the [downgrade test limits](20-osd-toggle.md#compatibility).
 
 ## Same panel family, same symptom
 

@@ -13,10 +13,12 @@ worked. Windows reported 1920 × 1080 at 480 Hz over DisplayPort.
 [Read the test report](docs/22-osd-hardware.md).
 
 > [!WARNING]
-> **Experimental firmware for XG32UCWMG on MCM103 only.**
-> An update can leave the monitor unusable. There is no verified rollback or
-> [emergency recovery](docs/19-usb-recovery.md). Do not use this file on the
-> XG32UCWG, on MCM105 or on another model or version.
+> **Experimental firmware. Use at your own risk.**
+> We tested the XG32UCWMG on MCM103. [Installing from MCM105](docs/20-osd-toggle.md#compatibility)
+> may also work, but we have not tested that downgrade on hardware.
+> Compatibility with the [XG32UCWG](docs/09-other-monitors.md), other models and
+> other versions is unknown. A failed update can leave the monitor unusable.
+> We have no verified [recovery method](docs/19-usb-recovery.md).
 
 **[Installation and checks](docs/install.md)** · **[Download OSD v0.2.0-alpha.2](https://github.com/cristibctr/xg32ucwmg-boost-scaling/releases/tag/v0.2.0-alpha.2)** · [Build from ASUS MCM103](docs/20-osd-toggle.md#reproduce-the-build)
 

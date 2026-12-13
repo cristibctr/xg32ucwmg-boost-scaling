@@ -3,7 +3,8 @@
 **ASUS ROG Strix OLED XG32UCWMG · MCM103 · DisplayPort · 1080p at 480 Hz**
 
 > [!WARNING]
-> This is unofficial, experimental firmware. [One monitor worked](22-osd-hardware.md).
+> **Use at your own risk.** This is unofficial, experimental firmware.
+> [One XG32UCWMG running MCM103 worked](22-osd-hardware.md).
 > A failed update can leave the display unusable. There is no verified rollback or
 > [emergency recovery](19-usb-recovery.md). If you need a guaranteed way back,
 > keep the original firmware.
@@ -13,9 +14,10 @@ The firmware in the two OSD releases is identical.
 
 ## Check the monitor
 
-1. Open **System Setup → Information** on the monitor. Check **XG32UCWMG**
-   and **MCM103**. Stop if either is different. **XG32UCWG** is a different model.
-   There is no MCM105 version of this switch. Do not downgrade to try it.
+1. Open **System Setup → Information** and check the model and firmware version.
+   We tested **XG32UCWMG** with **MCM103**. Installing this image from MCM105
+   would be a [downgrade](20-osd-toggle.md#compatibility) to modified MCM103.
+   Compatibility with the [XG32UCWG](09-other-monitors.md) and other models is unknown.
 2. Record your settings. **All Reset** clears custom settings.
 3. Keep the display on a stable power source with an active picture. The tested
    setup used DisplayPort with the USB-B cable connected. Use a reliable USB
