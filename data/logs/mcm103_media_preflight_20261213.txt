@@ -1,0 +1,34 @@
+MCM103 automatic build SHA-256 6928011f175d6a52ef2bb89405850a0226f67a451ab93da9e3e095f684d370b1
+virtual FAT32 32 240328672 64 fat 29330 last 3754219 count 102
+21/21 virtual placements matched
+virtual FAT32 2048 33554432 16 fat 16369 last 2095104 count 406
+21/21 virtual placements matched
+virtual FAT32 2048 16777216 8 fat 16353 last 2093060 count 812
+21/21 virtual placements matched
+virtual FAT32 32 240328672 8 fat 234239 last 29982521 count 812
+21/21 virtual placements matched
+PASS. candidate XG32UCWMG.bin port 0 sum D22E vs D22E result 2
+PASS. candidate XG32UCWMG.bin port 1 sum D22E vs D22E result 2
+PASS. stock XG32UCWMG.bin port 0 sum 0E67 vs D2E7 result 3
+PASS. candidate XG32UCWMG.bin.old port 0 sum D22E vs D22E result 2
+PASS. candidate XG32UCWMG.txt port 0 sum D22E vs D22E result 2
+PASS. candidate xg32ucwmg.bin port 0 sum skipped result 4
+PASS. candidate XG32UCWMG-copy.bin port 0 sum skipped result 4
+PASS. First matching name can win. Host error 9C stopped the simulated update.
+PASS. 512 byte clusters. Missing 384 bytes. Rejected both 00 and FF fills. 88A4 0724
+PASS. 1024 byte clusters. Missing 896 bytes. Rejected both 00 and FF fills. FB0C 778C
+PASS. 2048 byte clusters. Missing 896 bytes. Rejected both 00 and FF fills. FB0C 778C
+PASS. 4096 byte clusters. Missing 2944 bytes. Rejected both 00 and FF fills. 2130 95B0
+PASS. 8192 byte clusters. Missing 7040 bytes. Rejected both 00 and FF fills. C1D7 2657
+PASS. 16384 byte clusters. Missing 15232 bytes. Rejected both 00 and FF fills. 18D5 5D55
+PASS. 32768 byte clusters. Missing 15232 bytes. Rejected both 00 and FF fills. 18D5 5D55
+No physical media, programming or recovery test. Return code 2 is the software comparison only.
+PASS. ASUS 103 code, ASUS 103, port 0. Sum 0E67 vs D2E7. Result 3.
+PASS. ASUS 103 code, ASUS 103, port 1. Sum 0E67 vs D2E7. Result 3.
+PASS. ASUS 103 code, ASUS 105, port 0. Sum B734 vs B734. Result 2.
+PASS. ASUS 103 code, ASUS 105, port 1. Sum B734 vs B734. Result 2.
+PASS. automatic 103 code, ASUS 103, port 0. Sum 0E67 vs D2E7. Result 3.
+PASS. automatic 103 code, ASUS 103, port 1. Sum 0E67 vs D2E7. Result 3.
+PASS. automatic 103 code, ASUS 105, port 0. Sum B734 vs B734. Result 2.
+PASS. automatic 103 code, ASUS 105, port 1. Sum B734 vs B734. Result 2.
+Requires working updater. No physical rollback, boot or emergency restore was attempted.

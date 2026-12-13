@@ -95,11 +95,10 @@ initialization. An unplugged input does not guarantee that the task stays idle.
 | [USB update shortcut](19-usb-recovery.md) | 32 comparisons per release. The patch preserved the error screen with no drive. | Main program already running. Synthetic receiver and buttons. |
 | USB checksum | All eight predicted results matched. | Programmed data and cold boot remain untested. |
 
-Unicorn and QEMU share some emulator technology. These runs cover different
-paths. They are not independent attempts to update a monitor. A separate
-startup experiment reached an external call to `9F21C4DC` at `10F210`
-after simulated standby and timer replies. Its implementation was unavailable
-in the test machine. The startup test stopped there.
+Unicorn and QEMU share some emulator technology. Neither test gives a
+hardware success rate. The [MCM103 service loop replay](21-mcm103-preflight.md)
+now resolves the memory setup call from `10F210` to `9F21C4DC` in record 13.
+Both programs completed 1,000 cycles with simulated hardware responses.
 
 ## File integrity
 
@@ -141,7 +140,8 @@ use a representative 16 MiB device ID. No chip ID or current slot was read.
    These layouts were chosen to test edge cases. They give no failure rate.
    The [Windows layout check](../tools/firmware/check_usb_layout.py) uses
    [the file allocation map](https://learn.microsoft.com/en-us/windows/win32/api/winioctl/ni-winioctl-fsctl_get_retrieval_pointers).
-   It rejected the local NTFS file. No real FAT32 stick was tested.
+   It rejected NTFS. A [real FAT32 stick](21-mcm103-preflight.md) passed
+   the file checks on the PC. No monitor update was started in this test.
 2. With the primary region selected, the loader moved the MCM103 main image
    from `246000` to `A46000` in its staging buffer. It shifted 13 table entries
    by `800000`. The boot table sum changed from `18D0` to `1F50` while its

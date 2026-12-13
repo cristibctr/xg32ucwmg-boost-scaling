@@ -88,6 +88,7 @@ The other reports cover firmware analysis, the UART connection and earlier exper
 | [18 – Firmware candidate](docs/18-boost-firmware.md) | Mode selection, USB checks, boot tests and limits on recovery |
 | [19 – USB recovery](docs/19-usb-recovery.md) | No-video test, wake buttons and the need for a running main program |
 | [20 – Integer Scaling in the OSD](docs/20-osd-toggle.md) | MCM103 switch, joystick tests, guard conditions and reproducible archive |
+| [21 – Automatic MCM103 preflight](docs/21-mcm103-preflight.md) | FAT32 readback, file selection, startup emulation and recovery limits |
 | [archive/](docs/archive/) | Earlier-phase reports, kept for the record (some conclusions superseded) |
 
 ## Repository layout

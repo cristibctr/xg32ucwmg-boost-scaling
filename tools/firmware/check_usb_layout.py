@@ -83,17 +83,20 @@ def inspect(path):
     if len(path.drive) != 2 or not path.is_file():
         raise ValueError("Use a regular file on a local drive letter")
     with path.open("rb") as file:
-        size = os.fstat(file.fileno()).st_size
+        # Seek on the open handle. Python 3.12 can return WinError 87 for
+        # os.fstat on a valid FAT32 file even when ordinary reads succeed.
+        size = file.seek(0, os.SEEK_END)
+        file.seek(0)
         if not 3_000_000 <= size <= 3_500_000:
             raise ValueError("Unexpected update file size")
-        digest = sha256(file.read()).hexdigest()
+        digest = sha256(file.read(size + 1)).hexdigest()
         match = next((r for r in RELEASES if r.candidate == digest), None)
         if not match:
             raise ValueError("File is not one of the tested offline candidates")
         filesystem, sector, spc = volume(path.anchor)
         lengths = allocation(file, size, sector * spc)
         file.seek(0)
-        if sha256(file.read()).hexdigest() != digest:
+        if sha256(file.read(size + 1)).hexdigest() != digest:
             raise ValueError("File changed during the check")
     return match.name, filesystem, sector, spc, lengths, path.parent == Path(path.anchor)
 
@@ -118,7 +121,7 @@ def main():
         version, *geometry = inspect(parser.parse_args().file)
         fs, sector, spc, lengths, at_root = geometry
         print(f"{version} hash matches. {fs}, {sector} bytes/sector, {spc} sectors/cluster, "
-              f"{len(lengths)} runs. Last run {lengths[-1]} clusters.")
+              f"Runs {len(lengths)}. Last run {lengths[-1]} clusters.")
         errors = problems(*geometry)
         if errors:
             raise ValueError(". ".join(errors))

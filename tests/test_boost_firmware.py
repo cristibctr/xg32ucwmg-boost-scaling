@@ -166,6 +166,28 @@ class BackupChecks(unittest.TestCase):
 
 
 class USBLayoutChecks(unittest.TestCase):
+    def test_readback_uses_seek_on_fat32(self):
+        # Python 3.12 returned WinError 87 from os.fstat on the FAT32 stick.
+        # This stream supports the same seek and read operations without a descriptor.
+        from io import BytesIO
+        from hashlib import sha256
+        from unittest.mock import Mock
+
+        content = bytes(3324800)
+        file = Mock(drive="F:", anchor="F:/")
+        file.parent = Path("F:/")
+        file.resolve.return_value = file
+        file.open.return_value = BytesIO(content)
+        release = Mock(candidate=sha256(content).hexdigest())
+        release.name = "MCM103"
+        with patch.object(usb.sys, "platform", "win32"), \
+                patch.object(usb, "RELEASES", [release]), \
+                patch.object(usb, "volume", return_value=("FAT32", 512, 64)), \
+                patch.object(usb, "allocation", return_value=[102]) as query:
+            self.assertEqual(usb.inspect(file), ("MCM103", "FAT32", 512, 64, [102], True))
+        file.open.assert_called_once_with("rb")
+        query.assert_called_once_with(file.open.return_value, len(content), 32768)
+
     @staticmethod
     def allocation(*extents):
         return struct.pack("<I4xq", len(extents), 0) + b"".join(
