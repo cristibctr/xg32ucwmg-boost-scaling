@@ -70,6 +70,8 @@ Config syntax for `uart_cmp.py`:
 | `scan_b9writes.py`, `scan_b9all.py` | List direct calls with literal selector 9. Set `FW_RUNTIME` to an MCM103 or MCM105 runtime or stock container. Requires Capstone. Use `scan_b9all.py 8 9` to separate broadcasts from block 9 |
 | `tools/firmware/replay_banks.py` | Replay both stock startup sequences and synthetic controls under Unicorn |
 | `tools/firmware/compare_scalers.py` | Compare direct writes, replay Set VCP 87h and check USB command tables in [four stock images](12-f0-and-access.md) |
+| `tools/firmware/trace_offsets.py` | Trace the register argument of direct scaler reads and writes across [eight images](13-f0-limits.md) |
+| `tools/f0_limits.py` | Test whether any sharpness value reproduces the six F0 readings and reconstruct the order of pending writes |
 | `tools/firmware/nvtsc_img.py` | Parse/serialise the Novatek `NVTSC_IMG` container, recompute checksums, read/write runtime VAs across the chunk 5/6 split. Also `extract-runtime` / `flash-image` to regenerate the analysed images |
 | `tools/firmware/export_disasm.py` | Regenerates the 19 annotated disassembly listings of the key routines |
 | `tools/ghidra/` | Ghidra memory map, seeds, names and headless runner. See its [README](../tools/ghidra/README.md) |

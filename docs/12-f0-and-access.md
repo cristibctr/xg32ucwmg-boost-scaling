@@ -3,6 +3,7 @@
 **Keep the monitor assembled for now.** We can record an optical baseline with the
 [column test](../tools/column-test.html). The only demonstrated way to change block 9 on this unit
 is the UART console. No USB or DDC/CI path to the live block 9 registers was verified here.
+The [follow-up analysis](13-f0-limits.md) checks all 256 sharpness values and reconstructs the likely write order.
 
 ## The effect of F0
 
